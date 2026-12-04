@@ -1,0 +1,1538 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>/* 12-04 media-c: Whop's checkout can come back as ?receipt_id=…&checkout_status=success without our ?bought=1 (bizz-n18 live test). Read that as bought=1 and drop Whop's payment ids from the address, before any other script or the counter runs. */(function(){try{var q=new URLSearchParams(location.search);if(q.get('checkout_status')!=='success')return;['receipt_id','payment_id','checkout_status','status','state_id'].forEach(function(k){q.delete(k);});q.set('bought','1');history.replaceState(null,'',location.pathname+'?'+q.toString()+location.hash);}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cross Book: a breeding log for pepper and tomato crosses</title>
+<meta name="description" content="Free breeding book for home pepper and tomato breeders. Log each hand cross at the plant; Cross Book numbers every generation (F1, F2, F3…), scores your plants, traces any line back to its varieties and prints seed-packet labels and plant tags.">
+<link rel="canonical" href="https://samsbench.com/cross-book/">
+<meta property="og:title" content="Cross Book: a breeding log for pepper and tomato crosses">
+<meta property="og:description" content="Log each cross at the plant. Every generation numbered for you, plants scored, family trees and seed-packet labels. Free, no sign-up.">
+<meta property="og:url" content="https://samsbench.com/cross-book/">
+<meta property="og:image" content="https://samsbench.com/cross-book/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;700&family=Public+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style id="pageCss">
+:root{
+  --kraft:#efe3c8; --kraft2:#e4d3ae; --card:#fffaf0; --ink:#1f2a1c; --ink2:#3d4a38; --line:#d8c7a2; --line2:#bfa877;
+  --leaf:#24502f; --leaf2:#2f6a3e; --chili:#b8321a; --chili2:#d44a2a; --sun:#f2b33d; --red:#a3220f; --redBg:#fbe1da; --okBg:#e1efdf;
+  --focus:#1d4ed8;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--kraft);color:var(--ink);font:16px/1.5 "Public Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Zilla Slab",Georgia,serif;line-height:1.08;margin:0}
+h1{font-weight:700;font-size:clamp(32px,5.6vw,58px);max-width:900px;letter-spacing:-.01em}
+h2{font-weight:700;font-size:clamp(23px,3vw,31px)}
+h3{font-weight:700;font-size:20px}
+p{margin:.4em 0}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.mono,code{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.bar{background:var(--leaf);color:#fff}
+.bar .wrap{display:flex;align-items:center;gap:14px;min-height:56px}
+.logo{font-family:"Zilla Slab",Georgia,serif;font-weight:700;font-size:23px;display:flex;align-items:center;gap:9px;text-decoration:none}
+.bar .sp{flex:1}
+.bar a.pro{color:var(--sun);font-weight:800;text-decoration:none;border:2px solid var(--sun);border-radius:999px;padding:3px 13px}
+.hero{padding:30px 0 8px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end}
+.hero p.lead{font-size:clamp(17px,2vw,20px);max-width:760px}
+.packet{width:220px;background:#f7edd6;border:2px solid var(--ink);border-radius:4px 4px 10px 10px;padding:14px 14px 12px;transform:rotate(2.5deg);box-shadow:6px 6px 0 var(--kraft2);position:relative}
+.packet:before{content:"";position:absolute;left:-2px;right:-2px;top:-14px;height:16px;background:#f7edd6;border:2px solid var(--ink);border-bottom:0;clip-path:polygon(0 100%,8% 0,92% 0,100% 100%)}
+.packet .pc{font:700 26px/1 "JetBrains Mono",monospace;color:var(--chili)}
+.packet .pg{display:inline-block;background:var(--leaf);color:#fff;font-weight:800;border-radius:5px;padding:1px 8px;margin-top:6px}
+.packet .pp{font-size:14px;margin-top:6px;line-height:1.3}
+.packet .ps{font-size:13px;margin-top:6px;border-top:1.5px dashed var(--ink2);padding-top:5px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:18px;margin-top:18px}
+.hrow{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.step{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--chili);color:#fff;font-family:"Zilla Slab",serif;font-weight:700;font-size:19px;flex:none}
+label{font-weight:700}
+.f label{display:block;font-size:14.5px;margin-bottom:2px}
+input[type=text],input[type=number],input[type=email],input[type=date],select,textarea{border:2px solid var(--line2);background:#fff;border-radius:9px;padding:8px 10px;min-height:44px;width:100%}
+textarea{min-height:90px}
+.help{font-size:15px;color:var(--ink2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--leaf);background:var(--leaf);color:#fff;font-weight:800;text-decoration:none}
+.btn.red{background:var(--chili);border-color:var(--chili)}
+.btn.ghost{background:transparent;color:var(--leaf)}
+.btn.small{min-height:38px;padding:5px 12px;font-size:15px}
+.lnk{background:none;border:0;padding:4px 2px;color:var(--leaf);font-weight:800;text-decoration:underline;min-height:34px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.sex{font-weight:800;color:var(--chili)}
+#exNote{background:var(--sun);color:#2a1b00;border-radius:10px;padding:10px 14px;margin:14px 0 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-weight:700}
+#exNote .btn{background:var(--ink);border-color:var(--ink)}
+.warnbar{background:var(--redBg);color:var(--red);border-radius:10px;padding:10px 14px;margin:14px 0 0;font-weight:700}
+.gate{background:var(--sun);color:#2a1b00;border-radius:10px;padding:8px 12px;margin:10px 0 0;font-weight:700}
+.gate a{font-weight:800}
+.err{color:var(--red);font-weight:700}
+#crossDone{margin-top:14px;background:var(--okBg);border:2px solid var(--leaf2);border-radius:12px;padding:12px 14px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+#crossDone .big{font:700 34px/1 "JetBrains Mono",monospace;color:var(--chili);background:#fff;border:2px dashed var(--chili);border-radius:8px;padding:6px 12px}
+.varForm{margin-top:12px;background:#f6ecd5;border-radius:10px;padding:12px}
+/* book */
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.seg{display:inline-flex;border:2px solid var(--leaf);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:#fff;color:var(--leaf);font-weight:800;min-height:40px;padding:4px 12px}
+.seg button[aria-pressed=true]{background:var(--leaf);color:#fff}
+#q{max-width:280px}
+.lot{border:2px solid var(--line);border-radius:12px;background:#fff;margin-top:10px}
+.lot.k-cross{border-left:8px solid var(--chili)}
+.lot.k-self,.lot.k-open{border-left:8px solid var(--leaf2)}
+.lot.k-var{border-left:8px solid var(--sun)}
+.lhead{display:grid;grid-template-columns:auto auto 1fr auto;gap:10px;align-items:center;padding:10px 12px}
+.tick{display:flex;align-items:center;justify-content:center;width:34px;height:34px}
+.tick input{width:22px;height:22px}
+.stamp{font:700 17px/1 "JetBrains Mono",monospace;color:var(--chili);border:2px solid var(--chili);border-radius:6px;padding:6px 8px;white-space:nowrap;background:#fff8f2}
+.k-var .stamp{color:#6b4a00;border-color:#b98a16;background:#fff9e8}
+.k-self .stamp,.k-open .stamp{color:var(--leaf);border-color:var(--leaf2);background:#f3f9f2}
+.gen{display:inline-block;font-weight:800;font-size:13.5px;border-radius:5px;padding:1px 7px;background:var(--leaf);color:#fff;margin-right:6px;vertical-align:2px}
+.gen.st{background:#b98a16}
+.lmain b{font-weight:700}
+.lmain .sub{display:block;font-size:14.5px;color:var(--ink2)}
+.lbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.lbody{border-top:2px dashed var(--line);padding:12px}
+.fields{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.fields .wide{grid-column:span 2}
+.fields .full{grid-column:1/-1}
+.growRow{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:14px;background:#f6ecd5;border-radius:10px;padding:10px}
+.growRow input{width:96px}
+.tw{overflow-x:auto;border:2px solid var(--line);border-radius:10px;margin-top:10px;-webkit-overflow-scrolling:touch}
+table.pt{border-collapse:separate;border-spacing:0;min-width:100%;font-size:15px}
+.pt th,.pt td{border-bottom:1.5px solid var(--line);padding:6px;vertical-align:middle;text-align:left}
+.pt thead th{background:#f6ecd5;font-size:13.5px;white-space:nowrap}
+.pt .pc{position:sticky;left:0;background:#fff;z-index:1;border-right:1.5px solid var(--line);white-space:nowrap;font:700 15px "JetBrains Mono",monospace}
+.pt thead .pc{background:#f6ecd5;z-index:2}
+.pt tr.kept td{background:#f1f8ee}
+.pt tr.kept .pc{background:#e6f2e2}
+.pt select,.pt input{min-height:38px;padding:4px 6px;font-size:15px}
+.pt select{width:58px}
+.pt input.note{min-width:120px}
+.pt input.notes{min-width:170px}
+.keep{border:2px solid var(--line2);background:#fff;border-radius:8px;width:38px;height:38px;font-size:20px;line-height:1;color:#b9a77d}
+.keep[aria-pressed=true]{background:var(--leaf);border-color:var(--leaf);color:var(--sun)}
+.avg{font-weight:800;text-align:center}
+.seedBtns{display:flex;gap:4px;flex-wrap:nowrap}
+.x{border:0;background:transparent;font-size:20px;border-radius:8px;color:var(--ink2);width:36px;height:36px}
+.x:hover{background:var(--redBg);color:var(--red)}
+.empty{padding:16px;border:2px dashed var(--line2);border-radius:12px;margin-top:10px;text-align:center}
+/* labels */
+.lbGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:end}
+#lbPrev{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;background:#fff;border:2px solid var(--line);border-radius:10px;padding:10px;max-height:420px;overflow:auto}
+.lab{border:1.5px dashed #9c8a62;border-radius:4px;padding:4px 6px;overflow:hidden;background:#fff;color:#000;font-family:"Public Sans",Arial,sans-serif;display:flex;flex-direction:column;justify-content:center}
+.lab .lc{font-family:"JetBrains Mono",Consolas,monospace;font-weight:700;line-height:1.05;white-space:nowrap;overflow:hidden}
+.lab .lg{font-weight:800}
+.lab.over{outline:3px solid #c00;outline-offset:-3px}
+.lab .lg{font-weight:800}
+.lab .ll{line-height:1.15;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.lab .ls{line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lab.blank{border-style:dotted;opacity:.35}
+/* tree */
+dialog{border:3px solid var(--ink);border-radius:14px;padding:0;max-width:min(860px,94vw);width:100%;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(31,42,28,.55)}
+.dlgHead{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--leaf);color:#fff;position:sticky;top:0}
+.dlgHead h2{font-size:24px}
+.dlgBody{padding:14px 16px 18px;max-height:72vh;overflow:auto}
+.tl{list-style:none;margin:0;padding:0}
+.tn{position:relative;padding:6px 0 6px 0}
+.tn .box{display:inline-block;border:2px solid var(--line2);border-radius:10px;background:#fff;padding:6px 10px;max-width:100%}
+.tn .box .c{font:700 16px "JetBrains Mono",monospace;color:var(--chili);margin-right:6px}
+.tn .box .r{font-weight:800;color:var(--chili);margin-right:4px}
+.tn .box .d{display:block;font-size:14px;color:var(--ink2)}
+.tn.var .box{background:#fff9e8;border-color:#d8b250}
+.tn.plant .box{background:#f3f9f2;border-color:#9cc29f}
+.tn .ind{display:inline-block;color:var(--line2);font-family:"JetBrains Mono",monospace;white-space:pre;vertical-align:top}
+/* traits */
+.trait{display:grid;grid-template-columns:1fr 150px auto;gap:8px;margin-top:8px;align-items:center}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.share{margin-top:28px}
+#proSec{margin-top:36px;background:var(--leaf);color:#fff;border-radius:16px;padding:24px}
+#proSec h2{color:#fff}
+#proSec .tiers{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0}
+#proSec .tier{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.4);border-radius:12px;padding:14px}
+#proSec .price{font-family:"Zilla Slab",serif;font-size:42px;font-weight:700;color:var(--sun)}
+#proSec ul{padding-left:20px}
+#proSec .btn{background:var(--sun);border-color:var(--sun);color:#2a1b00;width:100%}
+#proSec input{border-color:#8fb596}
+#proSec .cols{display:grid;grid-template-columns:1.1fr 1fr;gap:24px}
+#proSec .ok{color:#cdf5d2;font-weight:800}
+#proSec .err{color:#ffd9d0}
+footer.site{margin:40px 0 30px;font-size:15px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;max-width:min(92vw,560px);z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+#printArea{display:none}
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr}
+  .packet{display:none}
+  .grid2,.grid3,.cols2,#proSec .cols,#proSec .tiers{grid-template-columns:1fr}
+  .fields{grid-template-columns:1fr 1fr}
+  .lbGrid{grid-template-columns:1fr 1fr}
+  .lhead{grid-template-columns:auto 1fr;grid-template-areas:"tick stamp" "main main" "btns btns"}
+  .lhead .tick{grid-area:tick} .lhead .stamp{grid-area:stamp;justify-self:start} .lhead .lmain{grid-area:main} .lhead .lbtns{grid-area:btns;justify-content:flex-start}
+  #q{max-width:none}
+}
+@media print{
+  body.printing > *:not(#printArea){display:none!important}
+  body.printing{background:#fff}
+  body.printing #printArea{display:block}
+}
+</style>
+<style id="pageSize"></style>
+</head>
+<body>
+<header class="bar"><div class="wrap">
+  <a class="logo" href="./"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M15 6c-1-2 0-4 2-4" stroke="#8fd19e" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M9 8c3-3 9-3 12 0 3 4 1 11-4 15-3 2.5-8 3-10 1.5C6 21 9 17 9.5 13 10 11 8 10 9 8z" fill="#e2492a"/><path d="M12 11c1 2 0 6-2 9" stroke="#ffb59f" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>Cross Book</a>
+  <span class="sp"></span><a class="pro" href="#proSec">Pro</a>
+</div></header>
+<main class="wrap" id="app">
+  <section class="hero">
+    <div>
+      <h1>Every cross, every generation, numbered for you</h1>
+      <p class="lead">A breeding book for home pepper and tomato breeders. Log each hand cross at the plant. Cross Book gives it a code, numbers the plants you grow from it, works out F1, F2, F3 as you save seed, and traces any plant back to the varieties it came from. Then print the seed-packet labels. Free, no sign-up, and your book stays in this browser.</p>
+    </div>
+    <div class="packet" aria-hidden="true"><div class="pc">X24-01-2-7</div><span class="pg">F3</span><div class="pp">(Sugar Rush Peach × Aji Lemon Drop)</div><div class="ps">Selfed Sep 28, 2026 · 60 seeds</div></div>
+  </section>
+  <div id="exNote" hidden><span>This is an example book, filled in so you can see how it works. Change anything, or start your own.</span><button class="btn small" id="btnMine">Start my own book</button></div>
+  <div id="saveWarn" class="warnbar" hidden>This browser isn't saving your book (private window, or storage is full or blocked). Use "Download a backup" before you close the page.</div>
+
+  <section class="card" id="crossCard" aria-labelledby="h1s">
+    <div class="hrow"><span class="step">1</span><h2 id="h1s">Log a cross</h2></div>
+    <div class="grid2">
+      <div class="f"><label for="cMom"><span class="sex">♀</span> Mother: the plant the seed grows on</label><select id="cMom"></select></div>
+      <div class="f"><label for="cDad"><span class="sex">♂</span> Father: where the pollen came from</label><select id="cDad"></select></div>
+    </div>
+    <div class="grid3" style="margin-top:10px">
+      <div class="f"><label for="cDate">Date pollinated</label><input type="date" id="cDate"></div>
+      <div class="f"><label for="cFlw">Flowers pollinated</label><input type="text" inputmode="numeric" id="cFlw" maxlength="6" placeholder="3"></div>
+      <div class="f"><label for="cTag">Tag on the flower</label><input type="text" id="cTag" maxlength="60" placeholder="blue twist tie"></div>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="btn red" id="btnCross">Save cross</button><button class="lnk" id="btnVarOpen" aria-expanded="false">+ Add a variety you started from</button><button class="lnk" id="btnImpOpen" aria-expanded="false">Paste crosses from your spreadsheet</button></div>
+    <div class="varForm" id="impBox" hidden>
+      <label for="impText">Copy the rows from your spreadsheet and paste them here, one cross per row. A header row (Mother, Father, Date, Code) helps; without one, "Fatalii x Habanada" in a cell works too. Your own cross codes are kept when they're free.</label>
+      <textarea id="impText" spellcheck="false" placeholder="Mother&#9;Father&#9;Date&#9;Code&#10;Fatalii&#9;Habanada&#9;2025-07-12&#9;F1-25"></textarea>
+      <div class="row" style="margin-top:6px"><button class="btn small" id="btnImp">Add these crosses</button></div>
+      <p class="err" id="impMsg" aria-live="polite"></p>
+    </div>
+    <p class="err" id="crossErr" aria-live="polite"></p>
+    <p class="gate" id="crossGate" hidden></p>
+    <div id="exChoice" class="gate" hidden><p style="margin:0 0 8px">This would go into the example book. Is it a real cross of yours?</p><div class="row"><button class="btn small" id="btnExMine">Start my own book with it</button><button class="btn ghost small" id="btnExTry" style="background:#fff">Just try it in the example</button></div></div>
+    <div id="crossDone" hidden></div>
+    <div class="varForm" id="varForm" hidden>
+      <div class="grid3">
+        <div class="f"><label for="vName">Variety name</label><input type="text" id="vName" maxlength="80" placeholder="Aji Charapita"></div>
+        <div class="f"><label for="vSp">Species</label><input type="text" id="vSp" maxlength="60" list="spList" placeholder="C. chinense"></div>
+        <div class="f"><label for="vSrc">Where the seed came from</label><input type="text" id="vSrc" maxlength="80" placeholder="Seed swap 2025"></div>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="btn small" id="btnVar">Add variety</button><button class="lnk" id="btnPasteOpen" aria-expanded="false">Paste a list of varieties</button></div>
+      <div id="pasteBox" hidden style="margin-top:8px"><label for="vList">One variety per line. Add the species after a comma if you like: <span class="mono">Fatalii, C. chinense</span></label><textarea id="vList" spellcheck="false"></textarea><button class="btn small" id="btnPaste" style="margin-top:6px">Add them all</button></div>
+      <datalist id="spList"><option value="C. annuum"><option value="C. chinense"><option value="C. baccatum"><option value="C. frutescens"><option value="C. pubescens"><option value="Tomato (S. lycopersicum)"><option value="Tomato (S. pimpinellifolium)"></datalist>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h2s">
+    <div class="hrow"><span class="step">2</span><h2 id="h2s">Your book</h2></div>
+    <p class="help">Open a cross or seed lot to grow plants from it, score them, and save seed from the ones you keep. Saved seed gets the next generation's code by itself.</p>
+    <div class="tools">
+      <span class="seg" role="group" aria-label="Show"><button data-filter="all" aria-pressed="true">All</button><button data-filter="cross" aria-pressed="false">Crosses</button><button data-filter="seed" aria-pressed="false">Saved seed</button><button data-filter="var" aria-pressed="false">Varieties</button></span>
+      <input type="text" id="q" placeholder="Find a code or name" aria-label="Find a code or name">
+    </div>
+    <div id="lots"></div>
+    <p id="exBack" hidden><button class="lnk" id="btnShowEx">Look at the example book</button></p>
+  </section>
+
+  <section class="card" aria-labelledby="h3s">
+    <div class="hrow"><span class="step">3</span><h2 id="h3s">Print seed-packet labels and plant tags</h2></div>
+    <div class="lbGrid">
+      <div class="f"><label for="lbWhat">What to print</label><select id="lbWhat"><option value="ticked">Packets: lots ticked in your book</option><option value="plants">Tags: plants of one lot</option></select></div>
+      <div class="f" id="lbLotWrap"><label for="lbLot">Lot</label><select id="lbLot"></select></div>
+      <div class="f"><label for="lbFmt">Label sheet</label><select id="lbFmt">
+        <option value="5160">Avery 5160 / 8160 · 1 × 2⅝ in · Letter, 30</option>
+        <option value="5167">Avery 5167 · ½ × 1¾ in · Letter, 80</option>
+        <option value="l7160">Avery L7160 · 63.5 × 38.1 mm · A4, 21</option>
+        <option value="cards">Cut-out cards · plain paper</option>
+      </select></div>
+      <div class="f"><label for="lbSkip">Start at label number</label><input type="text" inputmode="numeric" id="lbSkip" value="1" maxlength="3"></div>
+    </div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:10px" id="lbKeepWrap"><input type="checkbox" id="lbKeep" style="width:20px;height:20px"> Kept plants only</label>
+    <div id="lbPrev" aria-live="polite"></div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="btnLbPrint">Print labels</button><span class="help">Print at 100% (Actual size), margins None, so labels line up with the sheet.</span></div>
+  </section>
+
+  <section class="card" aria-labelledby="h4s">
+    <div class="cols2">
+      <div>
+        <h2 id="h4s">What you score</h2>
+        <p class="help">Scores are 1 to 5; notes are free text. The plant tables and the CSV use this list.</p>
+        <div id="traits"></div>
+        <div class="row" style="margin-top:10px"><button class="btn ghost small" id="btnTrait">+ Add a trait</button></div>
+        <div class="f" style="margin-top:14px;max-width:260px"><label for="prefix">Letters before cross codes</label><input type="text" id="prefix" maxlength="6" spellcheck="false" autocapitalize="characters"></div>
+        <p class="help">New crosses are numbered <span class="mono" id="prefixEx">X26-01</span>, <span class="mono">-02</span>… by the year they were made. You can rename any cross; its whole line follows.</p>
+      </div>
+      <div>
+        <h2>Keep a copy</h2>
+        <p>Your book lives in this browser. Download a backup now and then, and restore it on another device or after clearing the browser.</p>
+        <div class="row" style="margin-top:8px"><button class="btn small" id="btnBackup">Download a backup</button><button class="btn ghost small" id="btnRestore">Restore a backup</button><button class="btn ghost small" id="btnCsv">Download as CSV</button></div>
+        <input type="file" id="fileIn" accept=".json,application/json" hidden>
+        <p class="err" id="restoreMsg" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card share" aria-labelledby="hShare">
+    <h2 id="hShare">Know someone still tracking crosses on coin envelopes?</h2>
+    <p>Send them Cross Book. It's free for up to <span class="freeX">5</span> crosses, and their book stays on their own device too.</p>
+    <button class="btn ghost small" id="btnShare">Copy a link to send them</button>
+  </section>
+
+  <section id="proSec" aria-labelledby="hPro">
+    <div class="cols">
+      <div>
+        <h2 id="hPro">Pro: every cross you make</h2>
+        <ul>
+          <li>As many crosses as you make. Free covers <span class="freeX">5</span> in your book (failed ones don't count).</li>
+          <li>Everything else is the same either way: plants, generations, family trees, labels, CSV and backups.</li>
+          <li>Your book stays on your device. Pro is a key for this browser; enter it again on another one.</li>
+        </ul>
+        <div id="proState"></div>
+      </div>
+      <div id="proBuy">
+        <div class="tiers">
+          <div class="tier"><div><span class="price" id="pLife">$19</span> once</div><p>Pay one time, keep it.</p><a class="btn" id="buyLife" href="#" target="_top">Get Pro for $19</a></div>
+          <div class="tier"><div><span class="price" id="pYear">$12</span> a year</div><p>Cancel any time.</p><a class="btn" id="buyYear" href="#" target="_top">Get Pro yearly</a></div>
+        </div>
+        <p style="margin-top:4px">Secure checkout by Whop, a payment company. Card, Apple Pay or PayPal, with a receipt.</p>
+        <label for="proKey"><b>Already bought? Enter the email you paid with, or a gift code.</b></label>
+        <div class="row" style="margin-top:6px"><input type="email" id="proKey" placeholder="you@example.com or gift code" style="flex:1 1 220px"><button class="btn ghost" id="btnUnlock" style="width:auto;background:transparent;color:#fff;border-color:#fff">Unlock Pro</button></div>
+        <p id="proMsg" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+  <footer class="site">
+    <p><b>Your book stays in this browser.</b> Nothing you type is uploaded; it's saved on this device so it's here next time. Download a backup to keep a copy.</p>
+    <p>Cross Book is made by Sam's Bench · <a href="https://samsbench.com/">samsbench.com</a></p>
+    <p class="sb-contact" style="margin:10px 0 0;font-size:14px">Questions or refunds: <a href="mailto:sam@samsbench.com">sam@samsbench.com</a> · <a href="https://samsbench.com/privacy/">Privacy</a> · <a href="https://samsbench.com/terms/">Terms</a> · <a href="https://samsbench.com/refund/">Refunds (30 days)</a></p>
+  </footer>
+</main>
+<dialog id="treeDlg" aria-labelledby="treeTitle">
+  <div class="dlgHead"><h2 id="treeTitle">Family tree</h2><span class="row"><button class="btn small" id="btnTreePrint" style="background:#fff;color:var(--leaf);border-color:#fff">Print</button><button class="btn small" id="btnTreeClose" style="background:transparent;border-color:#fff">Close</button></span></div>
+  <div class="dlgBody" id="treeBody"></div>
+</dialog>
+<div id="printArea"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+/*CORE-START*/
+var CB = (function(){
+  'use strict';
+  var STATUSES = ['pollinated', 'set', 'saved', 'failed'];
+  var STATUS_TXT = {pollinated: 'Pollinated', set: 'Fruit set', saved: 'Seed saved', failed: 'Failed'};
+  var SEED_STATUS_TXT = {pollinated: 'Flowers bagged', set: 'Fruit set', saved: 'Seed saved', failed: 'Failed'};
+  var SEEDKINDS = {self: 1, open: 1, bulk: 1};
+  function blank(){
+    return {v: 1, n: 1, prefix: 'X', lots: {}, plants: {},
+      traits: [{id: 't1', name: 'Flavor', kind: 'score'}, {id: 't2', name: 'Heat', kind: 'score'}, {id: 't3', name: 'Yield', kind: 'score'},
+               {id: 't4', name: 'Vigor', kind: 'score'}, {id: 't5', name: 'Color', kind: 'note'}, {id: 't6', name: 'Shape', kind: 'note'}]};
+  }
+  function nid(B, p){ var id = p + (B.n++).toString(36); while(B.lots[id] || B.plants[id]) id = p + (B.n++).toString(36); return id; }
+  function str(v, max){ var t = typeof v === 'string' ? v : (typeof v === 'number' || typeof v === 'boolean') ? String(v) : ''; return t.slice(0, max || 200); }   // objects from a hostile file become '' (attack r1 #16)
+  function own(o, k){ return !!o && Object.prototype.hasOwnProperty.call(o, k); }
+  function yearOf(d){ var m = /^(\d{4})-\d{2}-\d{2}$/.exec(str(d)); return m ? +m[1] : null; }
+  function pad2(n){ return n < 10 ? '0' + n : String(n); }
+  function cleanCode(c){ return str(c, 24).trim().replace(/\s+/g, '').replace(/[^A-Za-z0-9._\/-]/g, ''); }
+  function sfxOf(i){ return i <= 0 ? '' : i <= 24 ? String.fromCharCode(97 + i) : 'z' + (i - 23); }   // 0 '', 1 b … 24 y, 25 z2, 26 z3 …
+  function lotList(B){ return Object.keys(B.lots).map(function(k){ return B.lots[k]; }).sort(function(a, b){ return (a.c || 0) - (b.c || 0) || (a.id < b.id ? -1 : 1); }); }
+  function plantsOf(B, lotId){ return Object.keys(B.plants).map(function(k){ return B.plants[k]; }).filter(function(p){ return p.lot === lotId; }).sort(function(a, b){ return a.n - b.n; }); }
+  function srcLotId(B, L){ var p = L && L.srcs && B.plants[L.srcs[0]]; return p ? p.lot : null; }
+
+  /* ---------- codes ---------- */
+  function codes(B){   // id -> code for every lot and plant, worked out once per call
+    var out = {}, busy = {};
+    function lot(id){
+      if(out[id] != null) return out[id];
+      var L = B.lots[id]; if(!L) return '?';
+      if(busy[id]) return '?'; busy[id] = 1;
+      var c;
+      if(L.kind === 'var' || L.kind === 'cross') c = L.code || '?';
+      else if(L.kind === 'bulk'){ var sl = srcLotId(B, L); c = (sl ? lot(sl) : '?') + '-B' + ((L.bn || 1) > 1 ? L.bn : ''); }
+      else { var p = B.plants[L.src]; c = (p ? plant(p.id) : '?') + (L.sfx || ''); }
+      delete busy[id]; return (out[id] = c);
+    }
+    function plant(id){ if(out[id] != null) return out[id]; var p = B.plants[id]; if(!p) return '?'; return (out[id] = lot(p.lot) + '-' + p.n); }
+    Object.keys(B.lots).forEach(lot); Object.keys(B.plants).forEach(plant);
+    return out;
+  }
+  /* Would code a, once things are grown or saved from it, run into code b (or the other way)? Derived codes add -<number>, a letter
+     suffix or B<number> to a code, so a hand-made code must not be one of those away from another code (attack r1 #8). */
+  function derivedClash(a, b){
+    a = a.toUpperCase(); b = b.toUpperCase();
+    if(a === b) return true;
+    function under(x, y){   // could y be grown or saved from x? plants: x-<n>; seed of a plant (x ends in a digit): x, xb…xy, xz2…; bulk: xB, xB2…
+      if(y.indexOf(x) !== 0) return false;
+      var r = y.slice(x.length);
+      return /^-\d/.test(r) || (/\d$/.test(x) && /^([A-Y]|Z\d+)($|-)/.test(r)) || /^-B\d*($|-\d)/.test(r);
+    }
+    return under(a, b) || under(b, a);
+  }
+  function nextCrossCode(B, date){
+    var y = yearOf(date) || new Date().getFullYear(), pre = cleanCode(B.prefix || 'X') || 'X', head = pre + pad2(y % 100) + '-', max = 0;
+    var all = codes(B), list = Object.keys(all).map(function(k){ return all[k]; });
+    lotList(B).forEach(function(L){ if(L.kind === 'cross' && L.code && L.code.toUpperCase().indexOf(head.toUpperCase()) === 0){ var m = /^(\d+)$/.exec(L.code.slice(head.length)); if(m) max = Math.max(max, +m[1]); } });
+    var n = max + 1; while(list.some(function(c){ return derivedClash(head + pad2(n), c); })) n++;
+    return head + pad2(n);
+  }
+  function nextVarCode(B){
+    var all = codes(B), list = Object.keys(all).map(function(k){ return all[k]; }), n = 1;
+    while(list.some(function(c){ return derivedClash('V' + pad2(n), c); })) n++;
+    return 'V' + pad2(n);
+  }
+  /* A new code for a var/cross lot: '' if fine, otherwise why not. Codes are compared without case. */
+  function codeProblem(B, lotId, code){
+    var c = cleanCode(code);
+    if(!c) return 'A code needs at least one letter or digit.';
+    if(c !== str(code).trim()) return 'Use only letters, digits and . _ / - (no spaces).';
+    var all = codes(B), clash = '';
+    Object.keys(all).forEach(function(id){
+      if(clash || id === lotId) return;
+      if(descendsFrom(B, B.plants[id] ? {t: 'plant', id: id} : {t: 'lot', id: id}, lotId) && !isCrossFrom(B, id, lotId)) return;   // its own line moves with it
+      if(derivedClash(c, all[id])) clash = all[id];
+    });
+    if(clash) return clash.toUpperCase() === c.toUpperCase() ? 'Something else is already called ' + clash + '.' : 'Too close to ' + clash + ': plants and seed saved later would get the same codes. Pick another.';
+    return '';
+  }
+  /* a later cross that merely uses a plant of this line as a parent has its own code: it must not be skipped by codeProblem */
+  function isCrossFrom(B, id, lotId){ var L = B.lots[id]; return !!L && L.kind === 'cross' && id !== lotId; }
+
+  /* ---------- lineage ---------- */
+  function refLot(B, r){ if(!r) return null; if(r.t === 'plant'){ var p = B.plants[r.id]; return p ? B.lots[p.lot] : null; } return B.lots[r.id] || null; }
+  function parentsOf(B, ref){   // the refs one step up from a lot or a plant
+    if(!ref) return [];
+    if(ref.t === 'plant'){ var p = B.plants[ref.id]; return p && B.lots[p.lot] ? [{t: 'lot', id: p.lot}] : []; }
+    var L = B.lots[ref.id]; if(!L) return [];
+    if(L.kind === 'cross') return [L.mother, L.father].filter(function(r){ return r && (r.t === 'plant' ? B.plants[r.id] : B.lots[r.id]); });
+    if(L.kind === 'self' || L.kind === 'open') return B.plants[L.src] ? [{t: 'plant', id: L.src}] : [];
+    if(L.kind === 'bulk') return (L.srcs || []).filter(function(id){ return B.plants[id]; }).map(function(id){ return {t: 'plant', id: id}; });
+    return [];
+  }
+  /* does ref descend from lot ancestorId (or is it that lot / one of its plants)? */
+  function descendsFrom(B, ref, ancestorId){
+    var seen = {}, stack = [ref];
+    while(stack.length){
+      var r = stack.pop(); if(!r) continue; var k = r.t + r.id; if(seen[k]) continue; seen[k] = 1;
+      if(r.t === 'lot' && r.id === ancestorId) return true;
+      parentsOf(B, r).forEach(function(x){ stack.push(x); });
+    }
+    return false;
+  }
+  /* The line a ref belongs to: walk up through plants and saved seed to the nearest cross or variety. */
+  function lineOf(B, ref){
+    var L = refLot(B, ref), guard = 0;
+    while(L && SEEDKINDS[L.kind] && guard++ < 200){
+      var pid = L.kind === 'bulk' ? (L.srcs || [])[0] : L.src, p = B.plants[pid];
+      L = p ? B.lots[p.lot] : null;
+    }
+    return L;
+  }
+  /* Generation of a lot: n = 1.. for Fn, 0 for stable, null unknown; bc = backcross count; open: some father unknown;
+     sib: a cross of two plants of the same line (attack r1 #3), counted on from the parents instead of restarting at F1. */
+  function gen(B, lotId, _seen){
+    var L = B.lots[lotId]; _seen = _seen || {};
+    var none = {n: null, bc: 0, open: false, sib: false};
+    if(!L || _seen[lotId]) return none;
+    _seen[lotId] = 1;
+    var g;
+    if(L.kind === 'var') g = {n: 0, bc: 0, open: false, sib: false};
+    else if(L.kind === 'cross'){
+      var lm = lineOf(B, L.mother), lf = lineOf(B, L.father), gm = parentGen(B, L.mother, _seen), gf = parentGen(B, L.father, _seen);
+      if(lm && lf && lm.id === lf.id){   // same line on both sides
+        if(lm.kind === 'var') g = {n: 0, bc: 0, open: gm.open || gf.open, sib: false};
+        else if(gm.n == null || gf.n == null) g = none;
+        else g = {n: Math.max(gm.n, gf.n) + 1, bc: Math.max(gm.bc, gf.bc), open: gm.open || gf.open, sib: true};
+      } else {
+        var bcv = backcrossTo(B, lotId), other = bcv ? (refLot(B, L.mother) === bcv ? gf : gm) : null;
+        g = {n: 1, bc: bcv ? (other.bc || 0) + 1 : 0, open: false, sib: false};
+      }
+    } else {
+      var pid = L.kind === 'bulk' ? (L.srcs || [])[0] : L.src, p = B.plants[pid];
+      var pg = p ? gen(B, p.lot, _seen) : none;
+      var op = L.kind === 'open' || (L.kind === 'bulk' && !!L.open);
+      g = pg.n == null ? {n: null, bc: 0, open: pg.open || op, sib: false} : {n: pg.n === 0 ? 0 : pg.n + 1, bc: pg.bc, open: pg.open || op, sib: false};
+    }
+    delete _seen[lotId];
+    return g;
+  }
+  function parentGen(B, r, seen){ var L = refLot(B, r); return L ? gen(B, L.id, seen) : {n: null, bc: 0, open: false, sib: false}; }
+  function genLabel(g){
+    if(!g || g.n == null) return '?';
+    if(g.n === 0) return 'stable' + (g.open ? ' (open)' : '');
+    var tags = []; if(g.sib) tags.push('sib'); if(g.open) tags.push('open');
+    return (g.bc ? 'BC' + g.bc : '') + 'F' + g.n + (tags.length ? ' (' + tags.join(', ') + ')' : '');
+  }
+  function plantGen(B, plantId){ var p = B.plants[plantId]; return p ? gen(B, p.lot) : {n: null, bc: 0, open: false, sib: false}; }
+  /* the varieties a ref goes back to */
+  function rootVars(B, ref){
+    var out = {}, seen = {}, stack = [ref];
+    while(stack.length){
+      var r = stack.pop(); if(!r) continue; var k = r.t + r.id; if(seen[k]) continue; seen[k] = 1;
+      var L = r.t === 'lot' ? B.lots[r.id] : null;
+      if(L && L.kind === 'var') out[L.id] = 1;
+      parentsOf(B, r).forEach(function(x){ stack.push(x); });
+    }
+    return Object.keys(out);
+  }
+  /* A cross where one parent is a variety the other parent already comes from: "backcross to <name>". */
+  function backcrossTo(B, lotId){
+    var L = B.lots[lotId]; if(!L || L.kind !== 'cross') return null;
+    var m = refLot(B, L.mother), f = refLot(B, L.father);
+    function test(a, b, bRef){ if(a && a.kind === 'var' && b && b.kind !== 'var' && rootVars(B, bRef).indexOf(a.id) >= 0) return a; return null; }
+    return test(f, m, L.mother) || test(m, f, L.father);
+  }
+  function lotName(B, L){ return str(L && L.name).trim(); }
+  /* Pedigree text: (A × B) for a cross; a saved-seed lot carries its line's pedigree. Loops print as (loop) (attack r1 #16). */
+  function ped(B, lotId, C, path){
+    C = C || codes(B); path = path || {};
+    var L = B.lots[lotId]; if(!L) return '?';
+    if(path[lotId]) return '(loop)';
+    if(L.kind === 'var') return lotName(B, L) || C[L.id];
+    path[lotId] = 1;
+    var out;
+    if(L.kind === 'cross') out = '(' + pedRef(B, L.mother, C, path) + ' × ' + pedRef(B, L.father, C, path) + ')';
+    else { var pid = L.kind === 'bulk' ? (L.srcs || [])[0] : L.src, p = B.plants[pid]; out = p ? ped(B, p.lot, C, path) : '?'; }
+    delete path[lotId];
+    return out.length > 400 ? out.slice(0, 399) + '…' : out;
+  }
+  function pedRef(B, r, C, path){
+    if(!r) return '?';
+    var L = refLot(B, r); if(!L) return '?';
+    if(L.kind === 'var') return lotName(B, L) || C[L.id];
+    var code = C[r.id], nm = lotName(B, L);
+    if(L.kind === 'cross' && r.t === 'lot') return nm || ped(B, L.id, C, path);
+    return (nm ? nm : ped(B, L.id, C, path) + ' ' + genLabel(gen(B, L.id))) + ' ' + code;
+  }
+  function seedHow(L){ return L.kind === 'open' ? 'open-pollinated (father unknown)' : L.kind === 'bulk' ? (L.open ? 'bulk, open-pollinated' : 'bulk, bagged or isolated') : 'selfed'; }
+  /* The family tree as lines, from the ref up to the varieties: [{depth, ref, role:'♀'|'♂'|'', code, title, detail}] */
+  function tree(B, ref, C){
+    C = C || codes(B);
+    var out = [], onPath = {};
+    function walk(r, depth, role){
+      if(!r) return;
+      var k = r.t + r.id, line = {depth: depth, ref: r, role: role, code: C[r.id] || '?'};
+      if(onPath[k] || depth > 40){ line.title = '(loop)'; out.push(line); return; }
+      onPath[k] = 1;
+      if(r.t === 'plant'){
+        var p = B.plants[r.id]; if(!p){ delete onPath[k]; return; }
+        var L0 = B.lots[p.lot];
+        line.title = 'Plant ' + p.n + ' of ' + (C[p.lot] || '?') + (L0 && L0.kind === 'var' ? ' (' + (lotName(B, L0) || C[p.lot]) + ')' : ' · ' + genLabel(gen(B, p.lot)));
+        line.detail = plantSummary(B, p);
+        out.push(line);
+        if(L0 && L0.kind !== 'var') walk({t: 'lot', id: p.lot}, depth + 1, '');
+      } else {
+        var L = B.lots[r.id]; if(!L){ delete onPath[k]; return; }
+        var g = gen(B, L.id);
+        if(L.kind === 'var'){ line.title = lotName(B, L) || C[L.id]; line.detail = [L.species, L.source].filter(Boolean).join(' · '); out.push(line); }
+        else if(L.kind === 'cross'){
+          var bc = backcrossTo(B, L.id);
+          line.title = (lotName(B, L) ? lotName(B, L) + ' · ' : '') + genLabel(g) + ' seed from a ' + (g.sib ? 'sib cross' : 'cross') + (bc ? ', backcross to ' + (lotName(B, bc) || C[bc.id]) : '');
+          line.detail = [fmtDate(L.date), STATUS_TXT[L.status] || '', L.seeds ? L.seeds + ' seeds' : ''].filter(Boolean).join(' · ');
+          out.push(line);
+          walk(L.mother, depth + 1, '♀'); walk(L.father, depth + 1, '♂');
+        } else if(L.kind === 'bulk'){
+          var ps = (L.srcs || []).map(function(id){ return B.plants[id]; }).filter(Boolean), sl = srcLotId(B, L);
+          line.title = (lotName(B, L) ? lotName(B, L) + ' · ' : '') + genLabel(g) + ' seed, ' + seedHow(L) + ' from plants ' + ps.map(function(p){ return p.n; }).join(', ') + ' of ' + (C[sl] || '?');
+          line.detail = [fmtDate(L.date), SEED_STATUS_TXT[L.status] || '', L.seeds ? L.seeds + ' seeds' : ''].filter(Boolean).join(' · ');
+          out.push(line);
+          if(sl && B.lots[sl] && B.lots[sl].kind !== 'var') walk({t: 'lot', id: sl}, depth + 1, '');
+        } else {
+          line.title = (lotName(B, L) ? lotName(B, L) + ' · ' : '') + genLabel(g) + ' seed, ' + seedHow(L);
+          line.detail = [fmtDate(L.date), SEED_STATUS_TXT[L.status] || '', L.seeds ? L.seeds + ' seeds' : ''].filter(Boolean).join(' · ');
+          out.push(line);
+          if(B.plants[L.src]) walk({t: 'plant', id: L.src}, depth + 1, '');
+        }
+      }
+      delete onPath[k];
+    }
+    walk(ref, 0, '');
+    return out;
+  }
+  function trVal(p, id){ return p && p.traits && own(p.traits, id) ? str(p.traits[id], 60) : ''; }
+  function plantSummary(B, p){
+    var bits = [];
+    if(p.keep) bits.push('kept');
+    (B.traits || []).forEach(function(t){ var v = trVal(p, t.id).trim(); if(v) bits.push(t.name + ' ' + v); });
+    if(p.notes) bits.push(str(p.notes, 80));
+    return bits.join(' · ');
+  }
+  function scoreAvg(B, p){
+    var s = 0, n = 0;
+    (B.traits || []).forEach(function(t){ if(t.kind !== 'score') return; var v = num(trVal(p, t.id)); if(v != null){ s += v; n++; } });
+    return n ? s / n : null;
+  }
+  function num(v){ var t = str(v).trim(); if(!/^-?\d+(\.\d+)?$/.test(t)) return null; return +t; }
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function fmtDate(d){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str(d)); if(!m || +m[2] < 1 || +m[2] > 12) return ''; return MON[+m[2] - 1] + ' ' + (+m[3]) + ', ' + m[1]; }   // fixed English, never the browser's language
+
+  /* ---------- changes ---------- */
+  function addVar(B, o){
+    var id = nid(B, 'v'), L = {id: id, kind: 'var', c: Date.now() + B.n, code: cleanCode(o.code) || nextVarCode(B), name: str(o.name, 80).trim(), species: str(o.species, 60).trim(), source: str(o.source, 80).trim(), notes: str(o.notes, 500), maxN: 0};
+    B.lots[id] = L; return L;
+  }
+  function addCross(B, o){
+    var id = nid(B, 'x');
+    var L = {id: id, kind: 'cross', c: Date.now() + B.n, code: cleanCode(o.code) || nextCrossCode(B, o.date), mother: o.mother, father: o.father, date: str(o.date, 10),
+             flowers: str(o.flowers, 6), tag: str(o.tag, 60), status: STATUSES.indexOf(o.status) >= 0 ? o.status : 'pollinated', seeds: str(o.seeds, 8), name: str(o.name, 80), notes: str(o.notes, 500), maxN: 0};
+    B.lots[id] = L; return L;
+  }
+  function failed(L){ return !!L && L.kind !== 'var' && L.status === 'failed'; }
+  /* why a cross can't be saved, or '' */
+  function crossProblem(B, mother, father, lotId){
+    if(!mother || !refLot(B, mother)) return 'Pick the mother (the plant the seed grows on).';
+    if(!father || !refLot(B, father)) return 'Pick the father (where the pollen came from).';
+    if(mother.t === father.t && mother.id === father.id) return 'Mother and father are the same. Seed from one plant\'s own pollen is "Selfed" on that plant.';
+    if(failed(refLot(B, mother)) || failed(refLot(B, father))) return 'A parent comes from a lot marked Failed. Change its status first.';
+    if(lotId && (descendsFrom(B, mother, lotId) || descendsFrom(B, father, lotId))) return 'A parent can\'t come from this cross itself.';
+    return '';
+  }
+  /* a cross counts toward the free limit unless it failed and nothing grew from it (attack r1 #4) */
+  function activeCross(B, L){ return L.kind === 'cross' && (L.status !== 'failed' || plantsOf(B, L.id).length > 0); }
+  function activeCrosses(B){ return lotList(B).filter(function(L){ return activeCross(B, L); }).length; }
+  function grow(B, lotId, count, year){
+    var L = B.lots[lotId]; if(!L || failed(L)) return [];
+    count = Math.max(0, Math.min(500, Math.floor(+count || 0)));
+    var n = Math.max(+L.maxN || 0, plantsOf(B, lotId).reduce(function(m, p){ return Math.max(m, p.n); }, 0)), out = [];
+    for(var i = 0; i < count; i++){ var id = nid(B, 'p'); B.plants[id] = {id: id, lot: lotId, n: ++n, year: +year || new Date().getFullYear(), keep: false, traits: {}, notes: '', c: Date.now() + B.n, sn: 0}; out.push(B.plants[id]); }
+    L.maxN = n;
+    return out;
+  }
+  function saveSeed(B, plantId, kind, date, seeds){
+    var p = B.plants[plantId]; if(!p) return null;
+    var id = nid(B, 's'), L = {id: id, kind: kind === 'open' ? 'open' : 'self', c: Date.now() + B.n, src: plantId, sfx: sfxOf(+p.sn || 0), date: str(date, 10), status: 'saved', seeds: str(seeds, 8), name: '', notes: '', maxN: 0};
+    p.sn = (+p.sn || 0) + 1;
+    B.lots[id] = L; return L;
+  }
+  /* seed of several plants of the same lot, saved together (attack r1 #11a) */
+  function saveBulk(B, plantIds, open, date){
+    var ps = plantIds.map(function(id){ return B.plants[id]; }).filter(Boolean);
+    if(ps.length < 2 || ps.some(function(p){ return p.lot !== ps[0].lot; })) return null;
+    var src = B.lots[ps[0].lot]; src.bulkN = (+src.bulkN || 0) + 1;
+    var id = nid(B, 's'), L = {id: id, kind: 'bulk', c: Date.now() + B.n, srcs: ps.sort(function(a, b){ return a.n - b.n; }).map(function(p){ return p.id; }), bn: src.bulkN, open: !!open, date: str(date, 10), status: 'saved', seeds: '', name: '', notes: '', maxN: 0};
+    B.lots[id] = L; return L;
+  }
+  /* what stops a lot or plant from being deleted: '' when nothing does */
+  function inUse(B, ref){
+    var C = codes(B), why = '';
+    function hits(pid){ return (ref.t === 'plant' && pid === ref.id) || (ref.t === 'lot' && B.plants[pid] && B.plants[pid].lot === ref.id); }
+    lotList(B).forEach(function(L){
+      if(why) return;
+      if(L.kind === 'cross' && [L.mother, L.father].some(function(r){ return r && ((r.t === ref.t && r.id === ref.id) || (r.t === 'plant' && hits(r.id))); })) why = 'It is a parent of the cross ' + C[L.id] + '.';
+      else if((L.kind === 'self' || L.kind === 'open') && hits(L.src)) why = 'Seed lot ' + C[L.id] + ' was saved from ' + (ref.t === 'plant' ? 'it' : 'one of its plants') + '.';
+      else if(L.kind === 'bulk' && (L.srcs || []).some(hits)) why = 'Bulk seed lot ' + C[L.id] + ' was saved from ' + (ref.t === 'plant' ? 'it' : 'its plants') + '.';
+    });
+    return why;
+  }
+  function remove(B, ref){
+    if(inUse(B, ref)) return false;
+    if(ref.t === 'plant'){ delete B.plants[ref.id]; return true; }
+    plantsOf(B, ref.id).forEach(function(p){ delete B.plants[p.id]; });
+    delete B.lots[ref.id]; return true;
+  }
+
+  /* ---------- sorting, labels, CSV ---------- */
+  function natCmp(a, b){
+    var ax = String(a).toUpperCase().match(/(\d+|\D+)/g) || [], bx = String(b).toUpperCase().match(/(\d+|\D+)/g) || [];
+    for(var i = 0; i < Math.min(ax.length, bx.length); i++){
+      var x = ax[i], y = bx[i];
+      if(x === y) continue;
+      var nx = /^\d/.test(x), ny = /^\d/.test(y);
+      if(nx && ny) return (+x) - (+y) || x.length - y.length;
+      return x < y ? -1 : 1;
+    }
+    return ax.length - bx.length;
+  }
+  function label(B, ref, C){   // the text on a packet or tag
+    C = C || codes(B);
+    if(ref.t === 'plant'){
+      var p = B.plants[ref.id]; if(!p) return null; var L = B.lots[p.lot];
+      return {code: C[p.id], gen: L && L.kind === 'var' ? '' : genLabel(gen(B, p.lot)), line: L ? (L.kind === 'var' ? (lotName(B, L) || C[L.id]) : (lotName(B, L) || ped(B, L.id, C))) : '', sub: p.year ? 'Grown ' + p.year : '', kind: 'plant'};
+    }
+    var L2 = B.lots[ref.id]; if(!L2) return null;
+    var g = gen(B, L2.id), sub = [], d = fmtDate(L2.date);
+    if(L2.kind === 'cross'){ if(d) sub.push('Crossed ' + d); }
+    else if(SEEDKINDS[L2.kind]){ var how = L2.kind === 'open' || (L2.kind === 'bulk' && L2.open) ? 'Open-poll.' : L2.kind === 'bulk' ? 'Bulk' : 'Selfed'; sub.push(how + (d ? ' ' + d : '')); }
+    else if(L2.source) sub.push(L2.source);
+    if(L2.seeds) sub.push(L2.seeds + ' seeds');
+    return {code: C[L2.id], gen: L2.kind === 'var' ? (L2.species || '') : genLabel(g), line: L2.kind === 'var' ? (lotName(B, L2) || '') : (lotName(B, L2) ? lotName(B, L2) + ' ' : '') + ped(B, L2.id, C), sub: sub.join(' · '), kind: L2.kind};
+  }
+  function csvCell(v){ var s = String(v == null ? '' : v); if(/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+  var KIND_TXT = {var: 'variety', cross: 'cross', self: 'seed (selfed)', open: 'seed (open-pollinated)', bulk: 'seed (bulk)'};
+  function csv(B){
+    var C = codes(B), rows = [['type', 'code', 'generation', 'pedigree', 'name', 'mother', 'father', 'saved from plant', 'date', 'status', 'seeds', 'season', 'kept', 'notes'].concat((B.traits || []).map(function(t){ return t.name; }))];
+    lotList(B).slice().sort(function(a, b){ return natCmp(C[a.id], C[b.id]); }).forEach(function(L){
+      var g = gen(B, L.id);
+      rows.push([KIND_TXT[L.kind], C[L.id], L.kind === 'var' ? 'stable' : genLabel(g), L.kind === 'var' ? '' : ped(B, L.id, C), lotName(B, L),
+        L.mother ? C[L.mother.id] : '', L.father ? C[L.father.id] : '', L.src ? C[L.src] : L.srcs ? L.srcs.map(function(id){ return C[id]; }).join(' ') : '', L.date || '', L.kind === 'var' ? '' : (STATUS_TXT[L.status] || ''), L.seeds || '', '', '',
+        (L.kind === 'var' ? [L.species, L.source, L.notes] : [L.tag ? 'tag: ' + L.tag : '', L.flowers ? L.flowers + ' flowers' : '', L.notes]).filter(Boolean).join('; ')].concat((B.traits || []).map(function(){ return ''; })));
+      plantsOf(B, L.id).forEach(function(p){
+        rows.push(['plant', C[p.id], L.kind === 'var' ? 'stable' : genLabel(g), L.kind === 'var' ? (lotName(B, L) || C[L.id]) : ped(B, L.id, C), '', '', '', '', '', '', '', p.year || '', p.keep ? 'yes' : '', p.notes || ''].concat((B.traits || []).map(function(t){ return trVal(p, t.id); })));
+      });
+    });
+    return rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n') + '\r\n';
+  }
+
+  /* ---------- loading a saved or imported book ---------- */
+  function validRef(r){ return r && (r.t === 'lot' || r.t === 'plant') && typeof r.id === 'string' && /^[a-z0-9]{1,16}$/.test(r.id) ? {t: r.t, id: r.id} : null; }
+  function clean(B){
+    if(!B || typeof B !== 'object' || B.v !== 1 || typeof B.lots !== 'object' || typeof B.plants !== 'object' || !B.lots || !B.plants) return null;
+    var out = blank(); out.lots = {}; out.plants = {};
+    out.n = Math.max(1, Math.min(1e9, Math.floor(+B.n) || 1)); out.prefix = cleanCode(B.prefix) || 'X';
+    if(Array.isArray(B.traits)){ var tseen = {}; out.traits = B.traits.filter(function(t){ return t && typeof t.id === 'string' && /^[a-z0-9]{1,12}$/.test(t.id) && !(t.id in Object.prototype) && !tseen[t.id] && (tseen[t.id] = 1); }).slice(0, 24).map(function(t){ return {id: t.id, name: str(t.name, 30).trim() || 'Trait', kind: t.kind === 'note' ? 'note' : 'score'}; }); }
+    var ID = /^[a-z0-9]{1,16}$/;
+    Object.keys(B.lots).slice(0, 5000).forEach(function(k){
+      var L = B.lots[k]; if(!ID.test(k) || !L || typeof L !== 'object' || ['var', 'cross', 'self', 'open', 'bulk'].indexOf(L.kind) < 0) return;
+      var o = {id: k, kind: L.kind, c: +L.c || 0, name: str(L.name, 80), notes: str(L.notes, 500), date: /^\d{4}-\d{2}-\d{2}$/.test(str(L.date)) ? L.date : '', seeds: str(L.seeds, 8), maxN: Math.max(0, Math.floor(+L.maxN) || 0)};
+      if(L.kind === 'var'){ o.code = cleanCode(L.code) || 'V'; o.species = str(L.species, 60); o.source = str(L.source, 80); }
+      if(L.kind === 'cross'){ o.code = cleanCode(L.code) || 'X'; o.mother = validRef(L.mother); o.father = validRef(L.father); o.flowers = str(L.flowers, 6); o.tag = str(L.tag, 60); }
+      if(L.kind !== 'var') o.status = STATUSES.indexOf(L.status) >= 0 ? L.status : (L.kind === 'cross' ? 'pollinated' : 'saved');
+      if(L.kind === 'self' || L.kind === 'open'){ if(typeof L.src !== 'string' || !ID.test(L.src)) return; o.src = L.src; o.sfx = typeof L.sfx === 'string' && /^([a-y]|z\d{1,3})?$/.test(L.sfx) ? L.sfx : null; }
+      if(L.kind === 'bulk'){ if(!Array.isArray(L.srcs)) return; o.srcs = L.srcs.filter(function(s){ return typeof s === 'string' && ID.test(s); }).slice(0, 500); o.open = !!L.open; o.bn = Math.max(1, Math.floor(+L.bn) || 1); }
+      if(+L.bulkN) o.bulkN = Math.max(0, Math.floor(+L.bulkN) || 0);
+      out.lots[k] = o;
+    });
+    Object.keys(B.plants).slice(0, 20000).forEach(function(k){
+      var p = B.plants[k]; if(!ID.test(k) || !p || typeof p !== 'object' || !out.lots[p.lot]) return;
+      var t = {}; if(p.traits && typeof p.traits === 'object') out.traits.forEach(function(tr){ if(own(p.traits, tr.id) && p.traits[tr.id] != null) t[tr.id] = str(p.traits[tr.id], 60); });
+      out.plants[k] = {id: k, lot: p.lot, n: Math.max(1, Math.floor(+p.n) || 1), year: Math.floor(+p.year) || null, keep: !!p.keep, traits: t, notes: str(p.notes, 300), c: +p.c || 0, sn: Math.max(0, Math.floor(+p.sn) || 0)};
+    });
+    // seed lots whose plants are gone; bulk lots need 2+ plants of one lot
+    Object.keys(out.lots).forEach(function(k){
+      var L = out.lots[k];
+      if((L.kind === 'self' || L.kind === 'open') && !out.plants[L.src]) delete out.lots[k];
+      if(L.kind === 'bulk'){ var first = L.srcs.filter(function(s){ return out.plants[s]; })[0]; L.srcs = first ? L.srcs.filter(function(s){ return out.plants[s] && out.plants[s].lot === out.plants[first].lot; }) : []; if(!L.srcs.length) delete out.lots[k]; }
+    });
+    // two plants of one lot with the same number: renumber the later one
+    var byLot = {};
+    Object.keys(out.plants).map(function(k){ return out.plants[k]; }).sort(function(a, b){ return (a.c - b.c) || (a.id < b.id ? -1 : 1); }).forEach(function(p){
+      var used = byLot[p.lot] = byLot[p.lot] || {}, L = out.lots[p.lot];
+      if(used[p.n]){ var m = Math.max.apply(null, Object.keys(used).map(Number).concat([L.maxN])); p.n = m + 1; }
+      used[p.n] = 1; L.maxN = Math.max(L.maxN, p.n);
+    });
+    // fixed suffixes for older or hand-made files: hand them out in creation order, never twice on one plant
+    lotList(out).forEach(function(L){
+      if(L.kind !== 'self' && L.kind !== 'open') return;
+      var p = out.plants[L.src], taken = lotList(out).filter(function(x){ return x !== L && (x.kind === 'self' || x.kind === 'open') && x.src === L.src && x.sfx != null; }).map(function(x){ return x.sfx; });
+      if(L.sfx == null || taken.indexOf(L.sfx) >= 0){ var i = 0; while(taken.indexOf(sfxOf(i)) >= 0) i++; L.sfx = sfxOf(i); }
+      var idx = L.sfx === '' ? 0 : L.sfx.charAt(0) === 'z' && L.sfx.length > 1 ? +L.sfx.slice(1) + 23 : L.sfx.charCodeAt(0) - 97;
+      p.sn = Math.max(p.sn, idx + 1);
+    });
+    lotList(out).forEach(function(L){
+      if(L.kind !== 'bulk') return;
+      var src = out.lots[out.plants[L.srcs[0]].lot], taken = lotList(out).filter(function(x){ return x !== L && x.kind === 'bulk' && x.srcs[0] && out.plants[x.srcs[0]].lot === src.id && x.bnOk; }).map(function(x){ return x.bn; });
+      while(taken.indexOf(L.bn) >= 0) L.bn++;
+      L.bnOk = 1; src.bulkN = Math.max(+src.bulkN || 0, L.bn);
+    });
+    lotList(out).forEach(function(L){ delete L.bnOk; });
+    // hand-made codes that collide (attack r1 #8): the later one gets -2, -3 …
+    var seenCodes = [];
+    lotList(out).forEach(function(L){
+      if(L.kind !== 'var' && L.kind !== 'cross') return;
+      var base = L.code, i = 1;
+      while(seenCodes.some(function(c){ return derivedClash(L.code, c); })) L.code = base + '_' + (++i);
+      seenCodes.push(L.code);
+    });
+    return out;
+  }
+  return {blank: blank, codes: codes, nextCrossCode: nextCrossCode, nextVarCode: nextVarCode, codeProblem: codeProblem, cleanCode: cleanCode, derivedClash: derivedClash,
+          gen: gen, genLabel: genLabel, plantGen: plantGen, ped: ped, pedRef: pedRef, tree: tree, rootVars: rootVars, backcrossTo: backcrossTo, descendsFrom: descendsFrom, parentsOf: parentsOf, refLot: refLot, lineOf: lineOf,
+          addVar: addVar, addCross: addCross, crossProblem: crossProblem, activeCross: activeCross, activeCrosses: activeCrosses, failed: failed, grow: grow, saveSeed: saveSeed, saveBulk: saveBulk, inUse: inUse, remove: remove,
+          plantsOf: plantsOf, lotList: lotList, natCmp: natCmp, label: label, csv: csv, clean: clean, scoreAvg: scoreAvg, plantSummary: plantSummary, trVal: trVal, srcLotId: srcLotId,
+          fmtDate: fmtDate, num: num, STATUSES: STATUSES, STATUS_TXT: STATUS_TXT, SEED_STATUS_TXT: SEED_STATUS_TXT, SEEDKINDS: SEEDKINDS};
+})();
+/*CORE-END*/
+</script>
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+var SITE = 'https://samsbench.com/cross-book/';
+var APP_KEY = 'cross-book';
+var VERIFY_URL = 'https://app-bizz-api.whop.site/api/verify';
+var BUY = {   // whop.json; prices are the suggested ones until the user decides (STATUS 待你审)
+  life: {home: 'https://whop.com/checkout/ch_Y2XG44UtTvftqhM/', plan: 'https://whop.com/checkout/plan_Nv8tiILKNTSLO', price: '$19', label: 'Get Pro for $19'},
+  year: {home: 'https://whop.com/checkout/ch_v6Zi0eC2c4SwjiK/', plan: 'https://whop.com/checkout/plan_hTxf0xdTJ464S', price: '$12', label: 'Get Pro yearly'}
+};
+var GIFT_OK = {};
+function giftAsk(h){ return fetch(VERIFY_URL, {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({app:APP_KEY, gift:h})}).then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function(j){ if(!j || !j.ok) throw new Error('bad reply'); GIFT_OK[h] = !!j.valid; return GIFT_OK[h]; }); }
+var KEY = 'cb.v1', PROKEY = 'cb.pro', FREE_X = 5;
+
+/* ---------- measurement (GoatCounter); the ?via code follows the visitor down the funnel (knit-grade pattern) ---------- */
+var GC_CODE = 'crossbook';
+/* Letters: each recipient has a code (cba- audience / cbc- control + 4, cbb + 4 digits bulk) and a pass-on code (code + "-s").
+   Landing events keep the full code; funnel copies use the group (.cba / .cbc / .cbb, .cbshare / .cbbshare for pass-on visits).
+   A browser that came in on its own code and then opens its own -s link is the recipient: no via-...-s. */
+var OWN_RE = /^(cb[ac](?=-)|cbb(?=\d))(?:-[a-z0-9]{4}|\d{4})(-s)?$/, VIA_EV = '', UNSHARE = '';
+function viaGroup(v){ var m = OWN_RE.exec(v); return m ? (m[2] ? (m[1] === 'cbb' ? 'cbbshare' : 'cbshare') : m[1]) : v; }
+function seenVias(){ try{ var a = JSON.parse(localStorage.getItem('cb.vias') || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+var SRC = (function(){
+  var q, v = '';
+  try{ q = new URLSearchParams(location.search); v = (q.get('via') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20); }catch(e){}
+  VIA_EV = v;
+  try{
+    var m = OWN_RE.exec(v), seen = seenVias();
+    var shared = []; try{ shared = JSON.parse(localStorage.getItem('cb.shared') || '[]'); if(!Array.isArray(shared)) shared = []; }catch(e){ shared = []; }
+    if(m && !m[2] && seen.indexOf(v) < 0){
+      seen.push(v); localStorage.setItem('cb.vias', JSON.stringify(seen.slice(-20)));
+      if(shared.indexOf(v) >= 0) UNSHARE = v;   // this browser fired via-<v>-s earlier, so it was the recipient: ledger subtracts unshare-<v>
+    }
+    if(m && m[2] && seen.indexOf(v.slice(0, -2)) < 0 && shared.indexOf(v.slice(0, -2)) < 0){ shared.push(v.slice(0, -2)); localStorage.setItem('cb.shared', JSON.stringify(shared.slice(-20))); }
+    if(m && m[2] && seen.indexOf(v.slice(0, -2)) >= 0){ VIA_EV = ''; v = v.slice(0, -2); }   // own pass-on link: still their own visit
+  }catch(e){}
+  try{
+    if(!v && q && q.get('a')) v = 'aff';
+    if(v){ sessionStorage.setItem('cb.src', v); return viaGroup(v); }
+    return viaGroup(sessionStorage.getItem('cb.src') || '');
+  }catch(e){ return viaGroup(v); }
+})();
+function shareLink(){
+  var seen = seenVias(), own = seen.length ? String(seen[seen.length - 1]) : '';
+  return SITE + '?via=' + (/^(cb[ac]-[a-z0-9]{4}|cbb\d{4})$/.test(own) ? own + '-s' : 'share');
+}
+var FUNNEL_EV = {'tool-start':1, 'cross-made':1, 'grown':1, 'seed-saved':1, 'tree-open':1, 'label-print':1, 'csv':1, 'backup':1, 'pro-view':1, 'pro-limit':1, 'buy-click':1, 'pro-unlocked':1, 'pro-gift':1, 'share-copy':1};
+var ALL_EV = ['try-ex','cross-made-ex','tool-start','var-added','import-list','import-crosses','cross-made','cross-3','grown','scored','kept','seed-saved','bulk-saved','tree-open','tree-open-ex','label-print','label-print-ex',
+              'csv','backup','restore','example-clear','back-again','pro-view','pro-limit','buy-click','buy-life','buy-year','bought-return','pro-unlocked','pro-notfound','pro-gift','pro-ended','share-copy'];
+var ONCE = {}, QUEUE = [], SENDING = false, GC_READY = 0, HUSH = false;
+var SELFTEST = SRC.indexOf('selftest') === 0;   // self-tests send only "<event>.selftest*", never the real counts
+function track(name){
+  try{
+    if(SELFTEST){ if(name.indexOf('via-') !== 0) name = name + '.' + SRC; QUEUE.push(name); drain(); return; }
+    if(SRC && FUNNEL_EV[name]) QUEUE.push(name + '.' + SRC);
+    QUEUE.push(name); drain();
+  }catch(e){}
+}
+/* One hit every 700 ms; the first waits 1.5 s after count.js is ready (GoatCounter drops more than ~4/s per visitor). */
+function drain(){
+  if(SENDING || !QUEUE.length) return;
+  if(!(window.goatcounter && window.goatcounter.count)){ SENDING = true; setTimeout(function(){ SENDING = false; drain(); }, 400); return; }
+  if(!GC_READY){ GC_READY = Date.now(); }
+  if(Date.now() - GC_READY < 1500){ SENDING = true; setTimeout(function(){ SENDING = false; drain(); }, 1500 - (Date.now() - GC_READY)); return; }
+  var n = QUEUE.shift(); SENDING = true;
+  try{ window.goatcounter.count({path: n, title: n, event: true}); if(PERSIST[n]) onceMark(n); }catch(e){}
+  setTimeout(function(){ SENDING = false; drain(); }, 700);
+}
+/* these count people, not page loads: once per browser, kept in storage */
+var PERSIST = {'tool-start':1, 'var-added':1, 'import-list':1, 'cross-made':1, 'cross-3':1, 'grown':1, 'scored':1, 'kept':1, 'seed-saved':1, 'tree-open':1, 'tree-open-ex':1,
+               'label-print':1, 'label-print-ex':1, 'csv':1, 'backup':1, 'restore':1, 'example-clear':1, 'back-again':1, 'bought-return':1, 'share-copy':1,
+               'pro-view':1, 'pro-limit':1, 'try-ex':1, 'cross-made-ex':1, 'bulk-saved':1, 'import-crosses':1, 'via-seen':0};
+function onceGet(){ var d = lsGet('cb.once', {}); return d && typeof d === 'object' ? d : {}; }
+function onceMark(n){ if(SELFTEST) return; var d = onceGet(); if(!d[n]){ d[n] = Date.now(); lsSet('cb.once', d); } }   // written when the hit has gone out, so a tab closed too soon doesn't lose it
+function trackOnce(name){
+  if(HUSH || ONCE[name]) return; ONCE[name] = 1;
+  if(PERSIST[name] && !SELFTEST && onceGet()[name]) return;
+  track(name);
+}
+/* own-book use; "back-again" = a change in their own book 3+ days after their first own cross */
+function ownUse(ev){
+  if(S.cur !== 'mine') return;
+  if(ev) trackOnce(ev);
+  var t = onceGet()['cross-made']; if(t && Date.now() - t > 3 * 864e5) trackOnce('back-again');
+}
+
+/* ---------- state ---------- */
+function lsGet(k, d){ try{ var t = localStorage.getItem(k); return t ? JSON.parse(t) : d; }catch(e){ return d; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function today(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+/* The example: three baccatum varieties, one line taken to F3, a new cross off an F2 plant and a backcross. Fixed ids and times, so it is the same for everyone. */
+function example(){
+  var B = CB.blank(), t0 = 1720000000000;
+  function v(id, code, name, sp, src){ B.lots[id] = {id: id, kind: 'var', c: t0++, code: code, name: name, species: sp, source: src, notes: '', date: '', seeds: ''}; return id; }
+  v('va', 'V01', 'Sugar Rush Peach', 'C. baccatum', 'Bought 2023'); v('vb', 'V02', 'Aji Lemon Drop', 'C. baccatum', 'Seed swap 2023'); v('vc', 'V03', 'Brazilian Starfish', 'C. baccatum', 'Saved 2023');
+  B.lots.xa = {id: 'xa', kind: 'cross', c: t0++, code: 'X24-01', mother: {t: 'lot', id: 'va'}, father: {t: 'lot', id: 'vb'}, date: '2024-07-12', flowers: '4', tag: 'red tie', status: 'saved', seeds: '46', name: '', notes: '3 of 4 flowers set fruit'};
+  function plants(lot, n, year, rows){
+    for(var i = 0; i < n; i++){
+      var id = lot + 'p' + (i + 1), r = rows[i] || [];
+      B.plants[id] = {id: id, lot: lot, n: i + 1, year: year, keep: !!r[0], traits: {t1: r[1] || '', t2: r[2] || '', t3: r[3] || '', t4: r[4] || '', t5: r[5] || '', t6: r[6] || ''}, notes: r[7] || '', c: t0++};
+    }
+  }
+  plants('xa', 3, 2025, [[0, '3', '3', '4', '4', 'yellow', 'bonnet'], [1, '4', '3', '5', '5', 'peach', 'bonnet'], [0, '3', '2', '3', '3', 'yellow', 'round']]);
+  B.lots.sa = {id: 'sa', kind: 'self', c: t0++, src: 'xap2', date: '2025-09-20', seeds: '120', name: '', notes: 'Bagged 3 flowers'};
+  plants('sa', 8, 2026, [[0, '3', '4', '3', '4', 'orange', 'bonnet'], [0, '2', '1', '4', '3', 'yellow', 'round'], [0, '4', '2', '3', '3', 'peach', 'long'], [0, '3', '3', '2', '2', 'red', 'bonnet', 'leaf curl'],
+    [1, '5', '2', '4', '4', 'peach', 'bonnet', 'sweet, low heat'], [0, '3', '4', '4', '4', 'yellow', 'long'], [1, '5', '4', '5', '4', 'peach', 'bonnet', 'the one'], [0, '2', '3', '3', '3', 'orange', 'round']]);
+  B.lots.sb = {id: 'sb', kind: 'self', c: t0++, src: 'sap7', date: '2026-09-28', seeds: '60', name: '', notes: ''};
+  B.lots.xb = {id: 'xb', kind: 'cross', c: t0++, code: 'X26-01', mother: {t: 'plant', id: 'sap5'}, father: {t: 'lot', id: 'vc'}, date: '2026-07-30', flowers: '3', tag: 'blue tie', status: 'set', seeds: '', name: '', notes: ''};
+  B.lots.xc = {id: 'xc', kind: 'cross', c: t0++, code: 'X26-02', mother: {t: 'plant', id: 'sap7'}, father: {t: 'lot', id: 'va'}, date: '2026-08-04', flowers: '2', tag: 'white tag 7', status: 'pollinated', seeds: '', name: '', notes: 'backcross for more sugar'};
+  B.n = 50;
+  return B;
+}
+function load(){
+  var st = lsGet(KEY, null), out = {v: 1, cur: 'ex', ex: null, mine: null, ticks: {}};
+  if(st && st.v === 1){
+    out.ex = CB.clean(st.ex); out.mine = CB.clean(st.mine);
+    var tabCur = null; try{ tabCur = sessionStorage.getItem('cb.cur'); }catch(e){}
+    var want = tabCur === 'mine' || tabCur === 'ex' ? tabCur : st.cur;   // each tab keeps the book it shows (attack r1 #7)
+    out.cur = want === 'mine' && out.mine ? 'mine' : 'ex';
+    if(st.ticks && typeof st.ticks === 'object') out.ticks = st.ticks;
+  }
+  if(!out.ex) out.ex = example();
+  return out;
+}
+var S = load(), UNSAVED = false;
+function save(){ try{ sessionStorage.setItem('cb.cur', S.cur); }catch(e){} try{ localStorage.setItem(KEY, JSON.stringify(S)); UNSAVED = false; }catch(e){ UNSAVED = true; } var w = $('saveWarn'); if(w) w.hidden = !UNSAVED; }
+function B(){ return S[S.cur]; }
+function ticks(){ var t = S.ticks[S.cur]; if(!t || typeof t !== 'object'){ t = S.ticks[S.cur] = {}; } return t; }
+var C = {};   // codes of the current book, refreshed on every render
+function recode(){ C = CB.codes(B()); }
+function activeCrosses(b){ return CB.activeCrosses(b); }
+function limitHit(b){ return S.cur === 'mine' && !isPro() && activeCrosses(b) >= FREE_X; }
+function limitGate(b){ var n = activeCrosses(b); proGate(n > FREE_X ? 'You have ' + n + ' crosses; free covers ' + FREE_X + '. Another one' : 'Cross number ' + (FREE_X + 1), 'crossGate'); }
+
+/* ---------- Pro ---------- */
+var PRO = lsGet(PROKEY, null); if(!PRO || typeof PRO !== 'object') PRO = {};
+function isPro(){ return !!(PRO.email || PRO.gift); }
+function say(t){ var el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(function(){ el.classList.remove('on'); }, 4200); }
+function proGate(why, where){
+  trackOnce('pro-limit');
+  var t = why + ' needs Pro (' + BUY.life.price + ' once or ' + BUY.year.price + ' a year).';
+  var el = $(where); if(el){ el.innerHTML = esc(t) + ' <a href="#proSec">See Pro</a>'; el.hidden = false; } else say(t);
+}
+
+/* ---------- pickers ---------- */
+function refOpts(sel, cur){
+  var b = B(), h = '<option value="">choose…</option>', vars = [], plantsKept = [], plantsOther = [], lots = [];
+  CB.lotList(b).forEach(function(L){ if(L.kind === 'var') vars.push(L); else lots.push(L); });
+  Object.keys(b.plants).forEach(function(k){ var p = b.plants[k]; (p.keep ? plantsKept : plantsOther).push(p); });
+  function byCode(a, c){ return CB.natCmp(C[a.id], C[c.id]); }
+  vars.sort(byCode); lots.sort(byCode); plantsKept.sort(byCode); plantsOther.sort(byCode);
+  function o(t, id, text){ var v = t + ':' + id; return '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(text) + '</option>'; }
+  if(vars.length) h += '<optgroup label="Varieties">' + vars.map(function(L){ return o('lot', L.id, (L.name || C[L.id]) + ' · ' + C[L.id]); }).join('') + '</optgroup>';
+  if(plantsKept.length) h += '<optgroup label="Plants you kept">' + plantsKept.map(function(p){ return o('plant', p.id, C[p.id] + ' · ' + CB.genLabel(CB.plantGen(b, p.id)) + ' plant'); }).join('') + '</optgroup>';
+  if(plantsOther.length) h += '<optgroup label="Other plants">' + plantsOther.map(function(p){ return o('plant', p.id, C[p.id] + ' · ' + CB.genLabel(CB.plantGen(b, p.id)) + ' plant'); }).join('') + '</optgroup>';
+  if(lots.length) h += '<optgroup label="Whole seed lots (plants not numbered)">' + lots.map(function(L){ return o('lot', L.id, C[L.id] + ' · ' + CB.genLabel(CB.gen(b, L.id))); }).join('') + '</optgroup>';
+  sel.innerHTML = h;
+  if(cur && sel.value !== cur) sel.value = '';
+}
+function parseRef(v){ var m = /^(lot|plant):([a-z0-9]{1,16})$/.exec(v || ''); return m ? {t: m[1], id: m[2]} : null; }
+function refVal(r){ return r ? r.t + ':' + r.id : ''; }
+
+/* ---------- render ---------- */
+var FILTER = 'all', OPEN = {}, SORT = {};
+try{ OPEN = JSON.parse(sessionStorage.getItem('cb.open') || '{}') || {}; }catch(e){ OPEN = {}; }
+function keepOpen(){ try{ sessionStorage.setItem('cb.open', JSON.stringify(OPEN)); }catch(e){} }
+function renderTop(){
+  $('exNote').hidden = S.cur !== 'ex';
+  $('btnMine').textContent = S.mine ? 'Back to my book' : 'Start my own book';
+  $('exBack').hidden = S.cur !== 'mine';
+  var m = $('cMom').value, d = $('cDad').value;
+  refOpts($('cMom'), m); refOpts($('cDad'), d);
+  if(!$('cDate').value) $('cDate').value = today();
+  $('prefix').value = B().prefix || 'X';
+  $('prefixEx').textContent = (CB.cleanCode(B().prefix) || 'X') + String(new Date().getFullYear() % 100) + '-01';
+  Array.prototype.forEach.call(document.querySelectorAll('.freeX'), function(e){ e.textContent = FREE_X; });
+}
+function lotSub(b, L){
+  var bits = [], n = CB.plantsOf(b, L.id);
+  if(L.kind === 'cross'){ bits.push('Crossed ' + (CB.fmtDate(L.date) || '(no date)')); bits.push(CB.STATUS_TXT[L.status]); var bc = CB.backcrossTo(b, L.id); if(bc) bits.push('backcross to ' + (bc.name || C[bc.id])); }
+  else if(L.kind === 'self' || L.kind === 'open'){ bits.push((L.kind === 'open' ? 'Open-pollinated seed from ' : 'Selfed seed from ') + 'plant ' + C[L.src]); if(L.date) bits.push(CB.fmtDate(L.date)); if(L.status !== 'saved') bits.push(CB.SEED_STATUS_TXT[L.status]); }
+  else if(L.kind === 'bulk'){ bits.push('Bulk seed of plants ' + (L.srcs || []).map(function(id){ return b.plants[id] ? b.plants[id].n : '?'; }).join(', ') + ' of ' + C[CB.srcLotId(b, L)] + (L.open ? ', open-pollinated' : '')); if(L.date) bits.push(CB.fmtDate(L.date)); if(L.status !== 'saved') bits.push(CB.SEED_STATUS_TXT[L.status]); }
+  else { if(L.species) bits.push(L.species); if(L.source) bits.push(L.source); }
+  if(L.seeds) bits.push(L.seeds + ' seeds');
+  if(n.length){ var kept = n.filter(function(p){ return p.keep; }).length; bits.push(n.length + (n.length === 1 ? ' plant' : ' plants') + (kept ? ', ' + kept + ' kept' : '')); }
+  return bits.join(' · ');
+}
+function lotTitle(b, L){
+  if(L.kind === 'var') return L.name || C[L.id];
+  return (L.name ? L.name + ' ' : '') + CB.ped(b, L.id, C);
+}
+function matches(b, L, q){
+  if(FILTER === 'cross' && L.kind !== 'cross') return false;
+  if(FILTER === 'seed' && !CB.SEEDKINDS[L.kind]) return false;
+  if(FILTER === 'var' && L.kind !== 'var') return false;
+  if(!q) return true;
+  q = q.toLowerCase();
+  if((C[L.id] + ' ' + lotTitle(b, L) + ' ' + (L.notes || '') + ' ' + (L.tag || '')).toLowerCase().indexOf(q) >= 0) return true;
+  return CB.plantsOf(b, L.id).some(function(p){ return (C[p.id] + ' ' + (p.notes || '')).toLowerCase().indexOf(q) >= 0; });
+}
+function sortedLots(b){
+  var order = {cross: 0, self: 0, open: 0, bulk: 0, var: 1};
+  return CB.lotList(b).sort(function(a, c){ return order[a.kind] - order[c.kind] || CB.natCmp(C[a.id], C[c.id]); });
+}
+function renderLots(){
+  var b = B(), q = $('q').value.trim(), list = sortedLots(b).filter(function(L){ return matches(b, L, q); }), tk = ticks();
+  if(!CB.lotList(b).length){ $('lots').innerHTML = '<div class="empty"><b>Your book is empty.</b><br>Add the varieties you started from (Step 1, "+ Add a variety"), then log your first cross.</div>'; return; }
+  if(!list.length){ $('lots').innerHTML = '<div class="empty">Nothing matches.</div>'; return; }
+  $('lots').innerHTML = list.map(function(L){
+    var g = CB.gen(b, L.id), gl = L.kind === 'var' ? 'stable' : CB.genLabel(g);
+    var h = '<article class="lot k-' + L.kind + '" data-lot="' + L.id + '"><div class="lhead">';
+    h += '<label class="tick" title="Tick to print its packet label"><input type="checkbox" data-tick="' + L.id + '"' + (tk[L.id] ? ' checked' : '') + ' aria-label="Print a label for ' + esc(C[L.id]) + '"></label>';
+    h += '<span class="stamp">' + esc(C[L.id]) + '</span>';
+    h += '<div class="lmain"><span class="gen' + (L.kind === 'var' ? ' st' : '') + '">' + esc(gl) + '</span><b>' + esc(lotTitle(b, L)) + '</b><span class="sub">' + esc(lotSub(b, L)) + '</span></div>';
+    h += '<div class="lbtns">' + (L.kind !== 'var' ? '<button class="btn ghost small" data-tree="lot:' + L.id + '">Tree</button>' : '') + '<button class="btn small" data-open="' + L.id + '" aria-expanded="' + (OPEN[L.id] ? 'true' : 'false') + '">' + (OPEN[L.id] ? 'Close' : 'Open') + '</button></div></div>';
+    if(OPEN[L.id]) h += '<div class="lbody">' + lotBody(b, L) + '</div>';
+    return h + '</article>';
+  }).join('');
+}
+function fld(label, attr, val, cls, extra){ return '<div class="f ' + (cls || '') + '"><label>' + esc(label) + '</label><input type="text" ' + attr + ' value="' + esc(val) + '"' + (extra || '') + '></div>'; }
+function lotBody(b, L){
+  var h = '<div class="fields">', id = L.id;
+  if(L.kind === 'var' || L.kind === 'cross') h += fld('Code', 'data-lf="code" spellcheck="false" maxlength="24"', L.code, '', ' autocapitalize="characters"');
+  if(L.kind === 'var'){
+    h += fld('Variety name', 'data-lf="name" maxlength="80"', L.name, 'wide') + fld('Species', 'data-lf="species" maxlength="60" list="spList"', L.species);
+    h += fld('Where the seed came from', 'data-lf="source" maxlength="80"', L.source, 'wide');
+  } else {
+    h += fld('Line name (optional)', 'data-lf="name" maxlength="80" placeholder="Peach Fire"', L.name, 'wide');
+    h += '<div class="f"><label>' + (L.kind === 'cross' ? 'Date pollinated' : 'Date saved') + '</label><input type="date" data-lf="date" value="' + esc(L.date) + '"></div>';
+  }
+  if(L.kind === 'cross'){
+    h += '<div class="f wide"><label><span class="sex">♀</span> Mother</label><select data-lf="mother" data-refsel="' + esc(refVal(L.mother)) + '"></select></div>';
+    h += '<div class="f wide"><label><span class="sex">♂</span> Father</label><select data-lf="father" data-refsel="' + esc(refVal(L.father)) + '"></select></div>';
+    h += '<div class="f"><label>Status</label><select data-lf="status">' + CB.STATUSES.map(function(s){ return '<option value="' + s + '"' + (s === L.status ? ' selected' : '') + '>' + CB.STATUS_TXT[s] + '</option>'; }).join('') + '</select></div>';
+    h += fld('Flowers pollinated', 'data-lf="flowers" inputmode="numeric" maxlength="6"', L.flowers) + fld('Tag on the flower', 'data-lf="tag" maxlength="60"', L.tag);
+  }
+  if(CB.SEEDKINDS[L.kind]){
+    var isOpen = L.kind === 'open' || (L.kind === 'bulk' && L.open);
+    h += '<div class="f wide"><label>How the flowers were kept</label><select data-lf="kind"><option value="self"' + (!isOpen ? ' selected' : '') + '>Bagged / isolated' + (L.kind === 'bulk' ? '' : ' (selfed)') + '</option><option value="open"' + (isOpen ? ' selected' : '') + '>Open-pollinated</option></select></div>';
+    h += '<div class="f"><label>Status</label><select data-lf="status">' + CB.STATUSES.map(function(st){ return '<option value="' + st + '"' + (st === L.status ? ' selected' : '') + '>' + CB.SEED_STATUS_TXT[st] + '</option>'; }).join('') + '</select></div>';
+  }
+  if(L.kind !== 'var') h += fld('Seeds saved', 'data-lf="seeds" inputmode="numeric" maxlength="8"', L.seeds);
+  h += '<div class="f full"><label>Notes</label><input type="text" data-lf="notes" maxlength="500" value="' + esc(L.notes) + '"></div></div>';
+  h += '<p class="err" data-lerr="' + id + '"></p>';
+  var ps = CB.plantsOf(b, id), yr = new Date().getFullYear();
+  h += '<div class="growRow"><div class="f"><label>Plants grown</label><input type="text" inputmode="numeric" data-grown="' + id + '" value="' + (ps.length ? '' : '6') + '" maxlength="3" placeholder="' + (ps.length ? 'more' : '6') + '"></div><div class="f"><label>Season</label><input type="text" inputmode="numeric" data-gyear="' + id + '" value="' + yr + '" maxlength="4"></div><button class="btn small" data-grow="' + id + '">' + (ps.length ? 'Add plants' : 'Number the plants') + '</button>';
+  h += '<span class="help" style="flex:1 1 220px">Each plant gets a code: ' + esc(C[id]) + '-1, ' + esc(C[id]) + '-2… Write it on the plant\'s stake.</span></div>';
+  if(ps.length) h += plantTable(b, L, ps);
+  h += '<div class="row" style="margin-top:12px;justify-content:space-between">' + (L.kind === 'var' ? '<span></span>' : '<button class="btn ghost small" data-tree="lot:' + id + '">Family tree</button>') + '<button class="lnk" data-dellot="' + id + '" style="color:var(--red)">Delete ' + esc(C[id]) + '</button></div>';
+  return h;
+}
+function plantTable(b, L, ps){
+  var tr = b.traits || [], s = SORT[L.id] || 'n';
+  var sorted = ps.slice();
+  if(s === 'avg') sorted.sort(function(a, c){ var x = CB.scoreAvg(b, a), y = CB.scoreAvg(b, c); return (y == null ? -1 : y) - (x == null ? -1 : x) || a.n - c.n; });
+  else if(s !== 'n') sorted.sort(function(a, c){ var x = CB.num(a.traits[s]), y = CB.num(c.traits[s]); return (y == null ? -1 : y) - (x == null ? -1 : x) || a.n - c.n; });
+  var kc = ps.filter(function(p){ return p.keep; }).length;
+  var h = '<div class="row" style="margin-top:12px"><span class="help">Seed of all ' + kc + ' kept (★) plants in one packet:</span><button class="btn ghost small" data-bulk="' + L.id + '" data-bopen="0"' + (kc < 2 ? ' disabled title="Keep at least two plants"' : '') + '>Bulk, bagged/isolated</button><button class="btn ghost small" data-bulk="' + L.id + '" data-bopen="1"' + (kc < 2 ? ' disabled title="Keep at least two plants"' : '') + '>Bulk, open-pollinated</button></div>';
+  h += '<div class="row" style="margin-top:12px;justify-content:space-between"><b>' + ps.length + ' plants · ★ = keep</b><label class="row" style="gap:6px;font-weight:700">Sort <select data-sort="' + L.id + '" style="width:auto;min-height:38px">' +
+    [['n', 'plant number'], ['avg', 'best average']].concat(tr.filter(function(t){ return t.kind === 'score'; }).map(function(t){ return [t.id, 'best ' + t.name.toLowerCase()]; })).map(function(o){ return '<option value="' + esc(o[0]) + '"' + (o[0] === s ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label></div>';
+  h += '<div class="tw"><table class="pt"><thead><tr><th class="pc" scope="col">Plant</th><th scope="col">Keep</th>' + tr.map(function(t){ return '<th scope="col">' + esc(t.name) + '</th>'; }).join('') + '<th scope="col">Avg</th><th scope="col">Notes</th><th scope="col">Save seed · use</th><th scope="col"></th></tr></thead><tbody>';
+  sorted.forEach(function(p){
+    var a = CB.scoreAvg(b, p);
+    h += '<tr data-plant="' + p.id + '"' + (p.keep ? ' class="kept"' : '') + '><td class="pc">' + esc(C[p.id]) + (p.year ? '<br><span style="font:400 12px Public Sans,sans-serif">' + p.year + '</span>' : '') + '</td>';
+    h += '<td><button class="keep" data-keep="' + p.id + '" aria-pressed="' + (p.keep ? 'true' : 'false') + '" aria-label="Keep ' + esc(C[p.id]) + '">★</button></td>';
+    tr.forEach(function(t){
+      var v = p.traits[t.id] || '';
+      if(t.kind === 'score') h += '<td><select data-trait="' + t.id + '" aria-label="' + esc(t.name + ', ' + C[p.id]) + '"><option value=""></option>' + ['1', '2', '3', '4', '5'].map(function(x){ return '<option' + (x === String(v) ? ' selected' : '') + '>' + x + '</option>'; }).join('') + (v && ['1', '2', '3', '4', '5'].indexOf(String(v)) < 0 ? '<option selected>' + esc(v) + '</option>' : '') + '</select></td>';
+      else h += '<td><input type="text" class="note" data-trait="' + t.id + '" value="' + esc(v) + '" maxlength="60" aria-label="' + esc(t.name + ', ' + C[p.id]) + '"></td>';
+    });
+    h += '<td class="avg">' + (a == null ? '' : (Math.round(a * 10) / 10)) + '</td>';
+    h += '<td><input type="text" class="notes" data-pnotes="1" value="' + esc(p.notes) + '" maxlength="300" aria-label="Notes, ' + esc(C[p.id]) + '"></td>';
+    h += '<td><span class="seedBtns"><button class="btn ghost small" data-seed="self" title="Flowers bagged or isolated: the next generation">Selfed</button><button class="btn ghost small" data-seed="open" title="Flowers open to insects: father unknown">Open</button><button class="btn ghost small" data-crossfrom="' + p.id + '" title="Use this plant as the mother of a new cross">Cross</button><button class="btn ghost small" data-tree="plant:' + p.id + '">Tree</button></span></td>';
+    h += '<td><button class="x" data-delplant="' + p.id + '" aria-label="Delete plant ' + esc(C[p.id]) + '" title="Delete plant">×</button></td></tr>';
+  });
+  return h + '</tbody></table></div>';
+}
+function fillRefSelects(){ Array.prototype.forEach.call(document.querySelectorAll('select[data-refsel]'), function(s){ refOpts(s, s.getAttribute('data-refsel')); }); }
+function renderTraits(){
+  var b = B();
+  $('traits').innerHTML = (b.traits || []).map(function(t){ return '<div class="trait" data-tid="' + t.id + '"><input type="text" data-tname="1" value="' + esc(t.name) + '" maxlength="30" aria-label="Trait name"><select data-tkind="1" aria-label="Kind"><option value="score"' + (t.kind === 'score' ? ' selected' : '') + '>Score 1–5</option><option value="note"' + (t.kind === 'note' ? ' selected' : '') + '>Note</option></select><button class="x" data-tdel="' + t.id + '" aria-label="Delete trait ' + esc(t.name) + '">×</button></div>'; }).join('');
+}
+function renderAll(){ recode(); renderTop(); renderLots(); fillRefSelects(); renderTraits(); renderLabels(); renderPro(); }
+function focusKey(){
+  var a = document.activeElement; if(!a || a === document.body) return null;
+  if(a.id) return '#' + a.id;
+  var attrs = ['data-lf', 'data-trait', 'data-keep', 'data-seed', 'data-crossfrom', 'data-open', 'data-tree', 'data-grow', 'data-grown', 'data-gyear', 'data-sort', 'data-pnotes', 'data-tick', 'data-bulk', 'data-dellot', 'data-delplant'];
+  var own = attrs.filter(function(x){ return a.hasAttribute(x); })[0]; if(!own) return null;
+  var sel = '[' + own + '="' + CSS.escape(a.getAttribute(own)) + '"]', tr = a.closest('tr[data-plant]'), art = a.closest('[data-lot]');
+  if(tr) sel = 'tr[data-plant="' + tr.getAttribute('data-plant') + '"] ' + sel; else if(art) sel = '[data-lot="' + art.getAttribute('data-lot') + '"] ' + sel;
+  if(a.hasAttribute('data-bopen')) sel += '[data-bopen="' + a.getAttribute('data-bopen') + '"]';
+  return sel;
+}
+function refocus(k){ if(!k) return; try{ var el = document.querySelector(k); if(el && el !== document.activeElement) el.focus({preventScroll: true}); }catch(e){} }
+function rerender(){ var fk = focusKey(); rerender0(); refocus(fk); }
+function rerender0(){ recode(); var m = $('cMom').value, d = $('cDad').value; refOpts($('cMom'), m); refOpts($('cDad'), d); renderLots(); fillRefSelects(); renderLabels(); }
+
+/* ---------- labels ---------- */
+var FMT = {
+  '5160': {page: 'letter', w: 2.625, h: 1, cols: 3, rows: 10, top: 0.5, left: 0.1875, gx: 0.125, gy: 0, u: 'in', fs: 8, min: 7},
+  '5167': {page: 'letter', w: 1.75, h: 0.5, cols: 4, rows: 20, top: 0.5, left: 0.3, gx: 0.3, gy: 0, u: 'in', fs: 6, min: 6, tiny: true},
+  'l7160': {page: 'A4', w: 63.5, h: 38.1, cols: 3, rows: 7, top: 15.15, left: 7.25, gx: 2.5, gy: 0, u: 'mm', fs: 9, min: 7},
+  'cards': {page: 'letter', w: 2.4, h: 1.5, cols: 3, rows: 6, top: 0.5, left: 0.4, gx: 0.25, gy: 0.2, u: 'in', fs: 9, min: 7, cut: true}
+};
+function labelRefs(){
+  var b = B(), what = $('lbWhat').value;
+  if(what === 'plants'){
+    var lotId = $('lbLot').value; if(!b.lots[lotId]) return [];
+    return CB.plantsOf(b, lotId).filter(function(p){ return !$('lbKeep').checked || p.keep; }).map(function(p){ return {t: 'plant', id: p.id}; });
+  }
+  var tk = ticks();
+  return sortedLots(b).filter(function(L){ return tk[L.id]; }).map(function(L){ return {t: 'lot', id: L.id}; });
+}
+/* The code is the one thing a label must show whole (attack r1 #2): its size is worked out from the label's inner width,
+   with monospace glyphs about 0.6 em wide, between the sheet's largest size and a smallest readable one. */
+function codeSize(lab, f){
+  var u = f.u === 'mm' ? 72 / 25.4 : 72, inner = f.w * u - (f.tiny ? 8 : 14) - 2;
+  return Math.min(f.fs * 1.6, inner / (0.62 * Math.max(1, lab.code.length)));
+}
+function labelHtml(lab, f){
+  if(!lab) return '';
+  var cs = codeSize(lab, f), small = cs < f.min;
+  var h = '<div class="lc" style="font-size:' + cs.toFixed(2) + 'pt">' + esc(lab.code) + '</div>';
+  if(f.tiny) return h + '<div class="ls"><span class="lg">' + esc(lab.gen) + '</span> ' + esc(lab.line) + '</div>';
+  return h + '<div class="ls"><span class="lg">' + esc(lab.gen) + '</span>' + (lab.sub ? ' · ' + esc(lab.sub) : '') + '</div><div class="ll">' + esc(lab.line) + '</div>';
+}
+function tooLong(lab, f){ return codeSize(lab, f) < f.min; }
+function renderLabels(){
+  var b = B(), what = $('lbWhat').value;
+  $('lbLotWrap').hidden = what !== 'plants'; $('lbKeepWrap').hidden = what !== 'plants';
+  var cur = $('lbLot').value, opts = sortedLots(b).filter(function(L){ return CB.plantsOf(b, L.id).length; });
+  $('lbLot').innerHTML = opts.length ? opts.map(function(L){ return '<option value="' + L.id + '"' + (L.id === cur ? ' selected' : '') + '>' + esc(C[L.id]) + ' · ' + CB.plantsOf(b, L.id).length + ' plants</option>'; }).join('') : '<option value="">No lot has numbered plants yet</option>';
+  var refs = labelRefs(), f = FMT[$('lbFmt').value] || FMT['5160'], scale = f.u === 'mm' ? 96 / 25.4 : 96;
+  if(!refs.length){ $('lbPrev').innerHTML = '<p style="margin:6px">' + (what === 'plants' ? 'Pick a lot that has numbered plants.' : 'Tick the box beside each cross or seed lot in your book whose packet you want to label.') + '</p>'; return; }
+  var skip = Math.max(0, Math.min(f.cols * f.rows - 1, (parseInt($('lbSkip').value, 10) || 1) - 1)), items = [];
+  for(var i = 0; i < Math.min(skip, 60); i++) items.push(null);
+  refs.forEach(function(r){ items.push(CB.label(b, r, C)); });
+  var over = items.filter(function(l){ return l && tooLong(l, f); });
+  $('lbPrev').innerHTML = (over.length ? '<p class="err" style="margin:6px;width:100%">' + over.length + ' code' + (over.length > 1 ? 's are' : ' is') + ' too long to print readably on this sheet (outlined in red), e.g. ' + esc(over[0].code) + '. Pick a bigger label sheet, or shorten the cross code (open the cross and change its code; the whole line follows).</p>' : '') +
+    items.slice(0, 60).map(function(l){ return '<div class="lab' + (l ? (tooLong(l, f) ? ' over' : '') : ' blank') + '" style="width:' + (f.w * scale) + 'px;height:' + (f.h * scale) + 'px;font-size:' + f.fs + 'pt">' + labelHtml(l, f) + '</div>'; }).join('') + (items.length > 60 ? '<p style="margin:6px">…and ' + (items.length - 60) + ' more</p>' : '');
+}
+function printLabels(){
+  var b = B(), refs = labelRefs();
+  if(!refs.length){ say($('lbWhat').value === 'plants' ? 'Pick a lot with numbered plants first.' : 'Tick at least one lot in your book first.'); return; }
+  var f = FMT[$('lbFmt').value] || FMT['5160'], skip = Math.max(0, Math.min(f.cols * f.rows - 1, (parseInt($('lbSkip').value, 10) || 1) - 1));
+  var items = []; for(var i = 0; i < skip; i++) items.push(null);
+  refs.forEach(function(r){ items.push(CB.label(b, r, C)); });
+  var over = items.filter(function(l){ return l && tooLong(l, f); });
+  if(over.length){ say(over.length + ' code' + (over.length > 1 ? 's are' : ' is') + ' too long for this sheet (e.g. ' + over[0].code + '). Pick a bigger sheet or shorten the cross code.'); return; }
+  var per = f.cols * f.rows, u = f.u, h = '';
+  for(var s = 0; s < items.length; s += per){
+    h += '<div style="position:relative;width:' + (f.page === 'A4' ? '210mm' : '8.5in') + ';height:' + (f.page === 'A4' ? '296mm' : '10.95in') + ';page-break-after:always;overflow:hidden">';
+    items.slice(s, s + per).forEach(function(lab, k){
+      var c = k % f.cols, r = Math.floor(k / f.cols);
+      var x = f.left + c * (f.w + f.gx), y = f.top + r * (f.h + f.gy);
+      h += '<div class="lab" style="position:absolute;left:' + x + u + ';top:' + y + u + ';width:' + f.w + u + ';height:' + f.h + u + ';font-size:' + f.fs + 'pt;padding:' + (f.tiny ? '1pt 4pt' : '4pt 7pt') + ';border:' + (f.cut ? '1px dashed #888' : '0') + ';border-radius:0' + (lab ? '' : ';visibility:hidden') + '">' + (lab ? labelHtml(lab, f) : '') + '</div>';
+    });
+    h += '</div>';
+  }
+  $('printArea').innerHTML = h;
+  $('pageSize').textContent = '@media print{@page{size:' + (f.page === 'A4' ? 'A4' : 'letter') + ';margin:0}}';
+  doPrint();
+  if(S.cur === 'mine') ownUse('label-print'); else trackOnce('label-print-ex');
+}
+function doPrint(){
+  document.body.classList.add('printing');
+  var done = function(){ document.body.classList.remove('printing'); $('pageSize').textContent = ''; window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  setTimeout(function(){ window.print(); setTimeout(done, 1500); }, 50);
+}
+
+/* ---------- tree ---------- */
+var TREE_REF = null;
+function treeHtml(ref){
+  var b = B(), lines = CB.tree(b, ref, C);
+  return '<ul class="tl">' + lines.map(function(l, i){
+    var L = l.ref.t === 'lot' ? b.lots[l.ref.id] : null, cls = l.ref.t === 'plant' ? 'plant' : (L && L.kind === 'var' ? 'var' : '');
+    var ind = ''; for(var d = 1; d < l.depth; d++) ind += '   '; if(l.depth) ind += '└─ ';
+    return '<li class="tn ' + cls + '"><span class="ind">' + ind + '</span><span class="box">' + (l.role ? '<span class="r">' + l.role + '</span>' : '') + '<span class="c">' + esc(l.code) + '</span>' + esc(l.title || '') + (l.detail ? '<span class="d">' + esc(l.detail) + '</span>' : '') + '</span></li>';
+  }).join('') + '</ul>';
+}
+function openTree(ref){
+  var b = B(); if(ref.t === 'lot' ? !b.lots[ref.id] : !b.plants[ref.id]) return;
+  TREE_REF = ref;
+  $('treeTitle').textContent = 'Family tree of ' + C[ref.id];
+  $('treeBody').innerHTML = '<p class="help" style="margin-top:0">From ' + esc(C[ref.id]) + ' back to the varieties it came from. ♀ is the mother, ♂ the father.</p>' + treeHtml(ref);
+  var d = $('treeDlg'); if(d.showModal) d.showModal(); else d.setAttribute('open', '');
+  if(S.cur === 'mine') ownUse('tree-open'); else trackOnce('tree-open-ex');
+}
+function closeTree(){ var d = $('treeDlg'); if(d.close) d.close(); else d.removeAttribute('open'); }
+function printTree(){
+  if(!TREE_REF) return;
+  $('printArea').innerHTML = '<div style="padding:12mm;font-family:Public Sans,Arial,sans-serif;color:#000"><h2 style="font-family:Zilla Slab,Georgia,serif">' + esc($('treeTitle').textContent) + '</h2><p>' + esc(CB.ped(B(), TREE_REF.t === 'lot' ? TREE_REF.id : B().plants[TREE_REF.id].lot, C)) + '</p>' + treeHtml(TREE_REF) + '</div>';
+  $('pageSize').textContent = '@media print{@page{margin:12mm}}';
+  closeTree(); doPrint();
+}
+
+/* ---------- changes ---------- */
+function changed(){ save(); if(S.cur === 'mine'){ ownUse('tool-start'); } else trackOnce('try-ex'); }
+function showDone(L){
+  var b = B(); recode();
+  $('crossDone').innerHTML = '<span class="big">' + esc(C[L.id]) + '</span><div><b>Saved. Write ' + esc(C[L.id]) + ' on the tag.</b><br>' + esc(CB.ped(b, L.id, C)) + '<br><span class="help">When you pick the fruit, open it in Your book and set the status to "Seed saved".</span></div>';
+  $('crossDone').hidden = false;
+}
+function saveCross(inExample){
+  var b = B(), m = parseRef($('cMom').value), f = parseRef($('cDad').value), why = CB.crossProblem(b, m, f);
+  $('crossErr').textContent = why; if(why) return;
+  if(S.cur === 'ex' && !inExample){ $('exChoice').hidden = false; $('crossDone').hidden = true; return; }   // a first real cross must not vanish into the example (attack r1 #6)
+  if(limitHit(b)){ limitGate(b); return; }
+  $('crossGate').hidden = true;
+  var L = CB.addCross(b, {mother: m, father: f, date: $('cDate').value || today(), flowers: $('cFlw').value.trim(), tag: $('cTag').value.trim()});
+  OPEN[L.id] = 0; keepOpen();
+  $('cFlw').value = ''; $('cTag').value = '';
+  changed(); rerender(); showDone(L);
+  if(S.cur === 'mine'){ ownUse('cross-made'); if(activeCrosses(b) >= 3) trackOnce('cross-3'); }
+  else trackOnce('cross-made-ex');
+}
+/* "Start my own book with it": the example's varieties come along by name; example plants can't (they aren't the user's) */
+function crossToMine(){
+  var ex = S.ex, m = parseRef($('cMom').value), f = parseRef($('cDad').value), lm = CB.refLot(ex, m), lf = CB.refLot(ex, f);
+  var movable = m && f && m.t === 'lot' && f.t === 'lot' && lm && lf && lm.kind === 'var' && lf.kind === 'var';
+  startMine(true);
+  if(!movable){ $('cMom').value = ''; $('cDad').value = ''; say('Your own book is open. Plants from the example can\'t come along: add your varieties first, then log the cross.'); return; }
+  var b = B();
+  function mine(L){ var hit = CB.lotList(b).filter(function(x){ return x.kind === 'var' && (x.name || '').toLowerCase() === (L.name || '').toLowerCase(); })[0]; if(hit) return hit; var v = CB.addVar(b, {name: L.name, species: L.species, source: L.source}); ownUse('var-added'); return v; }
+  var vm = mine(lm), vf = mine(lf); recode();
+  refOpts($('cMom'), 'lot:' + vm.id); refOpts($('cDad'), 'lot:' + vf.id);
+  saveCross();
+}
+/* Paste crosses from a spreadsheet you already keep: one per row. Columns found by a header row (mother/female/♀, father/male/pollen/♂,
+   date, code/cross/id, notes) or, without one, by shape: "A x B" in one cell, a date, a short code with a digit. Unknown parent names
+   become varieties; a parent can also be a code already in the book (a plant like X24-01-2-7). */
+function parseDate(t){
+  t = String(t || '').trim(); var m;
+  if((m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t))) return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+  if((m = /^(\d{1,2})[\/.](\d{1,2})[\/.](\d{2,4})$/.exec(t))){ var y = m[3].length === 2 ? '20' + m[3] : m[3], a = +m[1], c = +m[2], mo = a > 12 ? c : a, d = a > 12 ? a : c; if(mo >= 1 && mo <= 12 && d >= 1 && d <= 31) return y + '-' + ('0' + mo).slice(-2) + '-' + ('0' + d).slice(-2); }
+  if((m = /^((19|20)\d\d)$/.exec(t))) return m[1] + '-01-01';
+  return '';
+}
+function splitRow(line){ return (line.indexOf('\t') >= 0 ? line.split('\t') : line.split(',')).map(function(c){ return c.trim().replace(/^"(.*)"$/, '$1').trim(); }); }
+function parseCrossRows(text){
+  var lines = text.split(/\r?\n/).filter(function(l){ return l.trim(); }).slice(0, 1000), rows = [], col = null;
+  var hdr = lines.length ? splitRow(lines[0]).map(function(c){ return c.toLowerCase(); }) : [];
+  if(hdr.some(function(c){ return /mother|female|♀|seed parent|^mom$|^dam$/.test(c); })){
+    col = {};
+    hdr.forEach(function(c, i){
+      if(col.m == null && /mother|female|♀|seed parent|^mom$|^dam$/.test(c)) col.m = i;
+      else if(col.f == null && /father|male|♂|pollen|^dad$|^sire$/.test(c)) col.f = i;
+      else if(col.d == null && /date|pollinat|when/.test(c)) col.d = i;
+      else if(col.c == null && /code|cross|^id$|^#$|number|tag/.test(c)) col.c = i;
+      else if(col.n == null && /note|comment/.test(c)) col.n = i;
+    });
+    lines = lines.slice(1);
+  }
+  lines.forEach(function(l){
+    var c = splitRow(l), r = {m: '', f: '', date: '', code: '', notes: ''};
+    if(col){ r.m = c[col.m] || ''; r.f = c[col.f] || ''; r.date = parseDate(c[col.d]); r.code = col.c != null ? c[col.c] || '' : ''; r.notes = col.n != null ? c[col.n] || '' : ''; }
+    else {
+      var rest = [];
+      c.forEach(function(x){
+        var px = /^(.+?)\s+(?:x|X|×)\s+(.+)$/.exec(x);
+        if(px && !r.m){ r.m = px[1].trim(); r.f = px[2].trim(); }
+        else if(!r.date && parseDate(x)) r.date = parseDate(x);
+        else if(x) rest.push(x);
+      });
+      if(!r.m){ r.m = rest.shift() || ''; r.f = rest.shift() || ''; }
+      if(rest.length && /\d/.test(rest[0]) && !/\s/.test(rest[0]) && rest[0].length <= 24) r.code = rest.shift();
+      r.notes = rest.join('; ');
+    }
+    r.m = r.m.replace(/^\(|\)$/g, '').trim(); r.f = r.f.replace(/^\(|\)$/g, '').trim();
+    if(r.m && r.f) rows.push(r);
+  });
+  return rows;
+}
+function importCrosses(){
+  var rows = parseCrossRows($('impText').value), msg = $('impMsg');
+  if(!rows.length){ msg.textContent = 'No crosses found. Paste rows with a mother and a father, like "Fatalii x Habanada, 2025-07-12" or columns with a header row.'; return; }
+  if(!confirm('Add ' + rows.length + ' cross' + (rows.length > 1 ? 'es' : '') + ' to your book? First one: ' + rows[0].m + ' × ' + rows[0].f + (rows[0].date ? ', ' + CB.fmtDate(rows[0].date) : '') + (rows[0].code ? ', code ' + rows[0].code : ''))) return;
+  if(S.cur !== 'mine') startMine(true);
+  var b = B(), added = 0, newVars = 0, skipped = 0, renamed = [];
+  function find(name){
+    var C0 = CB.codes(b), up = name.toUpperCase(), hit = null;
+    Object.keys(C0).forEach(function(id){ if(!hit && C0[id].toUpperCase() === up) hit = b.plants[id] ? {t: 'plant', id: id} : (b.lots[id] && (b.lots[id].kind === 'var' || b.lots[id].kind === 'cross') ? {t: 'lot', id: id} : null); });
+    if(hit) return hit;
+    var v = CB.lotList(b).filter(function(L){ return L.kind === 'var' && (L.name || '').toLowerCase() === name.toLowerCase(); })[0];
+    if(!v){ v = CB.addVar(b, {name: name.slice(0, 80)}); newVars++; }
+    return {t: 'lot', id: v.id};
+  }
+  rows.forEach(function(r){
+    if(limitHit(b)){ skipped++; return; }
+    var m = find(r.m), f = find(r.f);
+    if(CB.crossProblem(b, m, f)){ skipped++; return; }
+    var code = r.code && !CB.codeProblem(b, '', r.code) ? r.code : '';
+    if(r.code && !code) renamed.push(r.code);
+    CB.addCross(b, {mother: m, father: f, date: r.date, code: code || CB.nextCrossCode(b, r.date || today()), status: 'pollinated', notes: (r.notes + (r.code && !code ? ' (your code ' + r.code + ')' : '')).trim()});
+    added++;
+  });
+  changed(); rerender();
+  if(added){ ownUse('import-crosses'); ownUse('cross-made'); if(activeCrosses(b) >= 3) trackOnce('cross-3'); }
+  if(newVars) ownUse('var-added');
+  msg.textContent = 'Added ' + added + ' cross' + (added === 1 ? '' : 'es') + (newVars ? ' and ' + newVars + ' new varieties' : '') + '.' + (renamed.length ? ' ' + renamed.length + ' of your codes were taken or too close to another code, so those got new codes (yours is in the notes).' : '') + (skipped ? ' ' + skipped + ' skipped' + (limitHit(b) ? ': free covers ' + FREE_X + ' crosses.' : ' (same mother and father, or a parent marked Failed).') : '');
+  if(skipped && limitHit(b)) limitGate(b);
+  if(added) $('impText').value = '';
+}
+function addVariety(){
+  var name = $('vName').value.trim(); if(!name){ $('vName').focus(); say('Type the variety name.'); return; }
+  var L = CB.addVar(B(), {name: name, species: $('vSp').value.trim(), source: $('vSrc').value.trim()});
+  $('vName').value = ''; $('vSrc').value = '';
+  changed(); rerender(); ownUse('var-added');
+  say(name + ' added as ' + C[L.id] + '. Pick it as a mother or father above.');
+}
+function pasteVarieties(){
+  var lines = $('vList').value.split(/\r?\n/).map(function(s){ return s.trim(); }).filter(Boolean).slice(0, 300);
+  if(!lines.length){ say('Paste one variety per line first.'); return; }
+  var b = B(), have = {}; CB.lotList(b).forEach(function(L){ if(L.kind === 'var') have[(L.name || '').toLowerCase()] = 1; });
+  var n = 0;
+  lines.forEach(function(s){ var parts = s.split(/\t|,/), name = parts[0].trim(), sp = (parts[1] || '').trim(); if(!name || have[name.toLowerCase()]) return; have[name.toLowerCase()] = 1; CB.addVar(b, {name: name, species: sp}); n++; });
+  $('vList').value = ''; changed(); rerender();
+  if(n){ ownUse('import-list'); ownUse('var-added'); }
+  say(n ? n + ' varieties added.' : 'Those are all in your book already.');
+}
+function lot(id){ return B().lots[id]; }
+function lotField(L, f, el){
+  var b = B(), err = document.querySelector('[data-lerr="' + L.id + '"]'); if(err) err.textContent = '';
+  if(f === 'code'){
+    var v = CB.cleanCode(el.value), why = v === L.code ? '' : CB.codeProblem(b, L.id, el.value.trim());
+    if(why){ if(err) err.textContent = why + ' Kept ' + L.code + '.'; el.value = L.code; return; }
+    L.code = v; changed(); rerender(); return;
+  }
+  if(f === 'mother' || f === 'father'){
+    var r = parseRef(el.value), m = f === 'mother' ? r : L.mother, d = f === 'father' ? r : L.father, why2 = CB.crossProblem(b, m, d, L.id);
+    if(why2){ if(err) err.textContent = why2; el.value = refVal(L[f]); return; }
+    L[f] = r; changed(); rerender(); return;
+  }
+  if(f === 'status'){
+    if(L.kind === 'cross' && !CB.activeCross(b, L) && el.value !== 'failed' && limitHit(b)){ el.value = 'failed'; limitGate(b); return; }
+    if(el.value === 'failed' && CB.plantsOf(b, L.id).length){ if(err) err.textContent = 'Plants grew from ' + C[L.id] + ', so it didn\'t fail. Delete its plants first if it really did.'; el.value = L.status; return; }
+    L.status = CB.STATUSES.indexOf(el.value) >= 0 ? el.value : L.status; changed(); rerender(); return;
+  }
+  if(f === 'kind'){ if(L.kind === 'bulk') L.open = el.value === 'open'; else L.kind = el.value === 'open' ? 'open' : 'self'; changed(); rerender(); return; }
+  if(f === 'date'){ L.date = /^\d{4}-\d{2}-\d{2}$/.test(el.value) ? el.value : ''; changed(); rerender(); return; }
+  L[f] = el.value; changed();
+}
+function growPlants(id){
+  var n = parseInt(document.querySelector('[data-grown="' + id + '"]').value, 10), y = parseInt(document.querySelector('[data-gyear="' + id + '"]').value, 10);
+  if(!(n > 0)){ say('Type how many plants you grew.'); return; }
+  if(n > 200){ say('Up to 200 at a time.'); return; }
+  if(!(y > 1900 && y < 2200)) y = new Date().getFullYear();
+  if(CB.failed(B().lots[id])){ say(C[id] + ' is marked Failed. Change its status first.'); return; }
+  CB.grow(B(), id, n, y); changed(); rerender(); ownUse('grown');
+}
+function plantOf(el){ var tr = el.closest('tr[data-plant]'); return tr ? B().plants[tr.getAttribute('data-plant')] : null; }
+function saveSeedFrom(p, kind){
+  var b = B(), L = CB.saveSeed(b, p.id, kind, today());
+  OPEN[L.id] = 1; keepOpen();
+  if(!p.keep) p.keep = true;
+  changed(); rerender(); recode();
+  say((kind === 'open' ? 'Open-pollinated' : 'Selfed') + ' seed of plant ' + C[p.id] + ' saved as ' + CB.genLabel(CB.gen(b, L.id)) + ' seed lot ' + C[L.id] + (C[L.id] === C[p.id] ? ' (same code as the plant: the packet holds that plant\'s seed)' : '') + '. Set its status and seed count below.');
+  ownUse('seed-saved');
+  var el = document.querySelector('[data-lot="' + L.id + '"]'); if(el) el.scrollIntoView({block: 'center'});
+}
+function saveBulkFrom(lotId, open){
+  var b = B(), kept = CB.plantsOf(b, lotId).filter(function(p){ return p.keep; });
+  if(kept.length < 2){ say('Star (keep) at least two plants of ' + C[lotId] + ' first; their seed goes into one packet.'); return; }
+  var L = CB.saveBulk(b, kept.map(function(p){ return p.id; }), open, today());
+  OPEN[L.id] = 1; keepOpen(); changed(); rerender(); recode();
+  say('Seed of ' + kept.length + ' kept plants saved together as ' + CB.genLabel(CB.gen(b, L.id)) + ' bulk lot ' + C[L.id] + '.');
+  ownUse('seed-saved'); ownUse('bulk-saved');
+  var el = document.querySelector('[data-lot="' + L.id + '"]'); if(el) el.scrollIntoView({block: 'center'});
+}
+function delLot(id){
+  var b = B(), why = CB.inUse(b, {t: 'lot', id: id}), err = document.querySelector('[data-lerr="' + id + '"]');
+  if(why){ if(err) err.textContent = 'Can\'t delete ' + C[id] + ': ' + why + ' Delete that first.'; return; }
+  var n = CB.plantsOf(b, id).length;
+  if(!confirm('Delete ' + C[id] + (n ? ' and its ' + n + ' plants' : '') + '?')) return;
+  CB.remove(b, {t: 'lot', id: id}); delete ticks()[id]; changed(); rerender();
+}
+function delPlant(id){
+  var b = B(), why = CB.inUse(b, {t: 'plant', id: id});
+  if(why){ say('Can\'t delete ' + C[id] + ': ' + why); return; }
+  var p = b.plants[id], has = p && (p.notes || Object.keys(p.traits).some(function(k){ return String(p.traits[k]).trim(); }));
+  if(has && !confirm('Delete plant ' + C[id] + ' and its scores?')) return;
+  CB.remove(b, {t: 'plant', id: id}); changed(); rerender();
+}
+function resetCrossForm(){ $('crossDone').hidden = true; $('crossErr').textContent = ''; $('crossGate').hidden = true; $('exChoice').hidden = true; $('cMom').value = ''; $('cDad').value = ''; }
+function startMine(keepForm){
+  if(!S.mine){ S.mine = CB.blank(); trackOnce('example-clear'); }
+  S.cur = 'mine'; OPEN = {}; keepOpen(); if(!keepForm) resetCrossForm();
+  save(); renderAll();
+  $('crossCard').scrollIntoView({block: 'start'});
+  if(!CB.lotList(B()).length){ $('varForm').hidden = false; $('btnVarOpen').setAttribute('aria-expanded', 'true'); setTimeout(function(){ $('vName').focus(); }, 300); }
+}
+function download(name, text, type){
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type: type})); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function stamp(){ return today(); }
+function restore(file){
+  var r = new FileReader();
+  r.onload = function(){
+    var msg = $('restoreMsg'), d = null;
+    var book = null;
+    try{ d = JSON.parse(r.result); book = d && d.app === 'cross-book' ? CB.clean(d.book) : null; }catch(e){ book = null; }
+    if(!book){ msg.textContent = 'That file isn\'t a Cross Book backup.'; return; }
+    if(S.mine && CB.lotList(S.mine).length && !confirm('Replace the book in this browser with the backup? (' + CB.lotList(book).length + ' lots, ' + Object.keys(book.plants).length + ' plants)')) return;
+    S.mine = book; S.cur = 'mine'; S.ticks.mine = {}; OPEN = {}; keepOpen(); save(); renderAll();
+    msg.textContent = ''; say('Backup restored: ' + CB.lotList(book).length + ' lots, ' + Object.keys(book.plants).length + ' plants.');
+    trackOnce('restore');
+  };
+  r.readAsText(file);
+}
+
+/* ---------- buy / unlock ---------- */
+function aff(){
+  var a = ''; try{ a = (new URLSearchParams(location.search).get('a') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+    if(a) lsSet('cb.aff', {a: a, t: Date.now()}); else { var s = lsGet('cb.aff', null); if(s && s.a && Date.now() - s.t < 60 * 864e5) a = String(s.a).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40); } }catch(e){}
+  return a;
+}
+function buyUrl(t){ var a = aff(); return a ? BUY[t].plan + '?a=' + encodeURIComponent(a) : BUY[t].home; }
+function renderPro(){
+  $('buyLife').href = buyUrl('life'); $('buyYear').href = buyUrl('year');
+  $('pLife').textContent = BUY.life.price; $('pYear').textContent = BUY.year.price; $('buyLife').textContent = BUY.life.label; $('buyYear').textContent = BUY.year.label;
+  if(isPro()){
+    $('proBuy').hidden = true; $('crossGate').hidden = true;
+    $('proState').innerHTML = '<p class="ok">Pro is on for this browser' + (PRO.email ? ' (' + esc(PRO.email) + ')' : '') + '. Thank you.</p><p>On another device, enter the same email or code there.</p>';
+  } else {
+    $('proBuy').hidden = false;
+    $('proState').innerHTML = PRO_ENDED ? '<p class="err">Your yearly Pro has ended. Your book is all still here; a cross past ' + FREE_X + ' needs Pro again.</p>' : boughtFlag() ? '<p class="ok">Thanks for buying! Enter the email you paid with to unlock.</p>' : '';
+  }
+}
+function boughtFlag(){ if(/[?&]bought=1/.test(location.search)) return true; try{ return sessionStorage.getItem('cb.bought') === '1'; }catch(e){ return false; } }
+function sha256hex(s){ return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function(buf){ return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ('0' + b.toString(16)).slice(-2); }).join(''); }); }
+var unlocking = false, PRO_ENDED = false;
+function unlock(){
+  var v = $('proKey').value.trim(), msg = $('proMsg');
+  if(unlocking) return;
+  if(!v){ msg.innerHTML = '<span class="err">Type the email you paid with, or your gift code.</span>'; return; }
+  if(v.indexOf('@') < 0){
+    if(!window.crypto || !crypto.subtle){ msg.innerHTML = '<span class="err">This browser can\'t check codes. Try another browser.</span>'; return; }
+    unlocking = true; msg.textContent = 'Checking…';
+    sha256hex(v.toUpperCase().replace(/\s+/g, '')).then(function(hx){ return giftAsk(hx).then(function(ok){ return [hx, ok]; }); }).then(function(x){
+      unlocking = false;
+      if(x[1]){ PRO = {gift: x[0].slice(0, 12)}; lsSet(PROKEY, PRO); PRO_ENDED = false; track('pro-gift'); track('gift-' + x[0].slice(0, 8)); msg.textContent = ''; renderPro(); say('Pro unlocked. Enjoy!'); }
+      else msg.innerHTML = '<span class="err">That code didn\'t match. Check the email it came in, or use the email you paid with.</span>';
+    }, function(){ unlocking = false; msg.innerHTML = '<span class="err">Couldn\'t check that code right now. It may be fine: wait a few minutes and try again.</span>'; });
+    return;
+  }
+  unlocking = true; msg.textContent = 'Checking…';
+  fetch(VERIFY_URL, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({app: APP_KEY, email: v})})
+    .then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .then(function(j){
+      unlocking = false;
+      if(j && j.ok && j.valid){ PRO = {email: v.toLowerCase(), t: Date.now()}; lsSet(PROKEY, PRO); PRO_ENDED = false; track('pro-unlocked'); msg.textContent = ''; renderPro(); say('Pro unlocked. Thank you!'); }
+      else if(j && j.ok){ track('pro-notfound'); msg.innerHTML = '<span class="err">No purchase found for that email. Use the email you typed at checkout. Just paid? Wait a minute and try again.</span>'; }
+      else throw new Error('bad reply');
+    }).catch(function(){ unlocking = false; msg.innerHTML = '<span class="err">Couldn\'t reach the checker right now. Check your connection, or wait a few minutes and try again.</span>'; });
+}
+/* Yearly Pro: the email is checked again every 3 days; only the checker's own "no purchase" (a lapsed subscription) turns Pro off. */
+function recheck(){
+  if(!PRO.email || Date.now() - (PRO.t || 0) < 3 * 864e5) return;
+  fetch(VERIFY_URL, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({app: APP_KEY, email: PRO.email})})
+    .then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+      if(!j || !j.ok) return;
+      if(j.valid){ PRO.t = Date.now(); lsSet(PROKEY, PRO); return; }
+      PRO = {}; try{ localStorage.removeItem(PROKEY); }catch(e){} PRO_ENDED = true; track('pro-ended'); renderPro();
+    }).catch(function(){});
+}
+var buying = false;
+window.addEventListener('pageshow', function(){ buying = false; });
+function buyClick(e, a, tier){
+  var ev = tier === 'year' ? 'buy-year' : 'buy-life';
+  if(e.ctrlKey || e.metaKey || e.shiftKey){ track('buy-click'); track(ev); return; }
+  e.preventDefault(); if(buying) return; buying = true;
+  var url = a.href, names = SELFTEST ? ['buy-click.' + SRC, ev + '.' + SRC] : SRC ? ['buy-click.' + SRC, 'buy-click', ev] : ['buy-click', ev];
+  var gc = window.goatcounter && window.goatcounter.count;
+  function hit(n){ try{ window.goatcounter.count({path: n, title: n, event: true}); }catch(err){} }
+  if(gc) names.forEach(function(n, i){ setTimeout(function(){ hit(n); }, i * 350); });   // straight to count.js, not the queue: the page is about to leave
+  setTimeout(function(){ location.href = url; }, gc ? names.length * 350 + 100 : 150);
+  setTimeout(function(){ buying = false; }, 3000);
+}
+
+/* ---------- events ---------- */
+document.addEventListener('input', function(e){
+  var t = e.target, b = B();
+  if(t.id === 'q'){ renderLots(); fillRefSelects(); return; }
+  var art = t.closest && t.closest('[data-lot]');
+  if(art && t.hasAttribute('data-lf')){ var f = t.getAttribute('data-lf'); if(['name', 'species', 'source', 'flowers', 'tag', 'seeds', 'notes'].indexOf(f) >= 0){ lot(art.getAttribute('data-lot'))[f] = t.value; changed(); } return; }
+  if(t.hasAttribute('data-trait') && t.tagName === 'INPUT'){ var p = plantOf(t); if(p){ p.traits[t.getAttribute('data-trait')] = t.value; changed(); ownUse('scored'); } return; }
+  if(t.hasAttribute('data-pnotes')){ var p2 = plantOf(t); if(p2){ p2.notes = t.value; changed(); } return; }
+  if(t.hasAttribute('data-tname')){ var tid = t.closest('[data-tid]').getAttribute('data-tid'); b.traits.forEach(function(x){ if(x.id === tid) x.name = t.value.slice(0, 30); }); save(); return; }
+  if(t.id === 'lbSkip') return;
+});
+document.addEventListener('change', function(e){
+  var t = e.target, b = B();
+  var art = t.closest && t.closest('[data-lot]');
+  if(art && t.hasAttribute('data-lf')){ var L = lot(art.getAttribute('data-lot')), f = t.getAttribute('data-lf'); if(L && ['code', 'mother', 'father', 'status', 'kind', 'date'].indexOf(f) >= 0) lotField(L, f, t); else if(L) rerender(); return; }
+  if(t.hasAttribute('data-tick')){ var tk = ticks(); if(t.checked) tk[t.getAttribute('data-tick')] = 1; else delete tk[t.getAttribute('data-tick')]; save(); if($('lbWhat').value !== 'ticked'){ $('lbWhat').value = 'ticked'; } renderLabels(); return; }
+  if(t.hasAttribute('data-trait') && t.tagName === 'SELECT'){ var p = plantOf(t); if(p){ p.traits[t.getAttribute('data-trait')] = t.value; changed(); ownUse('scored'); var tr = t.closest('tr'), a = CB.scoreAvg(b, p); tr.querySelector('.avg').textContent = a == null ? '' : Math.round(a * 10) / 10; } return; }
+  if(t.hasAttribute('data-sort')){ SORT[t.getAttribute('data-sort')] = t.value; renderLots(); fillRefSelects(); return; }
+  if(t.hasAttribute('data-tname')){ rerender(); renderTraits(); return; }
+  if(t.hasAttribute('data-tkind')){ var tid = t.closest('[data-tid]').getAttribute('data-tid'); b.traits.forEach(function(x){ if(x.id === tid) x.kind = t.value === 'note' ? 'note' : 'score'; }); changed(); rerender(); return; }
+  if(t.id === 'prefix'){ var v = CB.cleanCode(t.value).slice(0, 6); b.prefix = v || 'X'; t.value = b.prefix; changed(); renderTop(); return; }
+  if(['lbWhat', 'lbLot', 'lbFmt', 'lbKeep', 'lbSkip'].indexOf(t.id) >= 0){ renderLabels(); return; }
+  if(t.id === 'fileIn'){ if(t.files && t.files[0]) restore(t.files[0]); t.value = ''; return; }
+});
+document.addEventListener('click', function(e){
+  var t = e.target.closest ? e.target.closest('button,a') : null; if(!t) return;
+  if(t.hasAttribute('data-bulk')){ saveBulkFrom(t.getAttribute('data-bulk'), t.getAttribute('data-bopen') === '1'); return; }
+  if(t.hasAttribute('data-open')){ var id = t.getAttribute('data-open'), fk = focusKey(); if(OPEN[id]) delete OPEN[id]; else OPEN[id] = 1; keepOpen(); renderLots(); fillRefSelects(); refocus(fk); return; }
+  if(t.hasAttribute('data-tree')){ openTree(parseRef(t.getAttribute('data-tree'))); return; }
+  if(t.hasAttribute('data-grow')){ growPlants(t.getAttribute('data-grow')); return; }
+  if(t.hasAttribute('data-keep')){ var p = B().plants[t.getAttribute('data-keep')]; if(p){ p.keep = !p.keep; changed(); if(p.keep) ownUse('kept'); rerender(); } return; }
+  if(t.hasAttribute('data-seed')){ var p2 = plantOf(t); if(p2) saveSeedFrom(p2, t.getAttribute('data-seed')); return; }
+  if(t.hasAttribute('data-bulk')){ saveBulkFrom(t.getAttribute('data-bulk'), t.getAttribute('data-bopen') === '1'); return; }
+  if(t.hasAttribute('data-crossfrom')){ refOpts($('cMom'), 'plant:' + t.getAttribute('data-crossfrom')); $('crossDone').hidden = true; $('crossCard').scrollIntoView({block: 'start'}); $('cDad').focus(); say('Mother set to ' + C[t.getAttribute('data-crossfrom')] + '. Pick the father.'); return; }
+  if(t.hasAttribute('data-dellot')){ delLot(t.getAttribute('data-dellot')); return; }
+  if(t.hasAttribute('data-delplant')){ delPlant(t.getAttribute('data-delplant')); return; }
+  if(t.hasAttribute('data-filter')){ FILTER = t.getAttribute('data-filter'); Array.prototype.forEach.call(document.querySelectorAll('[data-filter]'), function(x){ x.setAttribute('aria-pressed', String(x === t)); }); renderLots(); fillRefSelects(); return; }
+  if(t.hasAttribute('data-tdel')){ var b = B(), tid = t.getAttribute('data-tdel'); if(b.traits.length <= 1){ say('Keep at least one trait.'); return; } if(!confirm('Delete this trait and its scores on every plant?')) return; b.traits = b.traits.filter(function(x){ return x.id !== tid; }); Object.keys(b.plants).forEach(function(k){ delete b.plants[k].traits[tid]; }); changed(); renderTraits(); rerender(); return; }
+  switch(t.id){
+    case 'btnCross': saveCross(); return;
+    case 'btnVarOpen': var vf = $('varForm'); vf.hidden = !vf.hidden; t.setAttribute('aria-expanded', String(!vf.hidden)); if(!vf.hidden) $('vName').focus(); return;
+    case 'btnVar': addVariety(); return;
+    case 'btnPasteOpen': var pb = $('pasteBox'); pb.hidden = !pb.hidden; t.setAttribute('aria-expanded', String(!pb.hidden)); return;
+    case 'btnPaste': pasteVarieties(); return;
+    case 'btnMine': startMine(); return;
+    case 'btnShowEx': S.cur = 'ex'; OPEN = {}; keepOpen(); resetCrossForm(); save(); renderAll(); window.scrollTo(0, 0); return;
+    case 'btnExTry': $('exChoice').hidden = true; saveCross(true); return;
+    case 'btnExMine': $('exChoice').hidden = true; crossToMine(); return;
+    case 'btnImpOpen': var ib = $('impBox'); ib.hidden = !ib.hidden; t.setAttribute('aria-expanded', String(!ib.hidden)); if(!ib.hidden) $('impText').focus(); return;
+    case 'btnImp': importCrosses(); return;
+    case 'btnTrait': var b2 = B(); if(b2.traits.length >= 24){ say('Up to 24 traits.'); return; } var n = 1; while(b2.traits.some(function(x){ return x.id === 'u' + n; })) n++; b2.traits.push({id: 'u' + n, name: 'New trait', kind: 'score'}); changed(); renderTraits(); rerender(); var ins = document.querySelectorAll('[data-tname]'); if(ins.length){ ins[ins.length - 1].focus(); ins[ins.length - 1].select(); } return;
+    case 'btnLbPrint': printLabels(); return;
+    case 'btnTreeClose': closeTree(); return;
+    case 'btnTreePrint': printTree(); return;
+    case 'btnBackup': download('cross-book-backup-' + stamp() + '.json', JSON.stringify({app: 'cross-book', saved: new Date().toISOString(), book: B()}, null, 1), 'application/json'); if(S.cur === 'mine') ownUse('backup'); return;
+    case 'btnRestore': $('fileIn').click(); return;
+    case 'btnCsv': download('cross-book-' + stamp() + '.csv', '﻿' + CB.csv(B()), 'text/csv'); if(S.cur === 'mine') ownUse('csv'); return;
+    case 'btnShare': var Lk = shareLink(); copyText(Lk).then(function(ok){ say(ok ? 'Link copied. Paste it into an email, a message or a forum post.' : 'Couldn\'t copy. The link is ' + Lk); }); trackOnce('share-copy'); return;
+    case 'btnUnlock': unlock(); return;
+    case 'buyLife': buyClick(e, t, 'life'); return;
+    case 'buyYear': buyClick(e, t, 'year'); return;
+  }
+});
+function copyText(t){
+  function fallback(){ try{ var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); var ok = document.execCommand('copy'); ta.remove(); return ok; }catch(e){ return false; } }
+  if(navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).then(function(){ return true; }, function(){ return fallback(); });
+  return Promise.resolve(fallback());
+}
+['buyLife', 'buyYear'].forEach(function(id){ $(id).addEventListener('auxclick', function(e){ if(e.button === 1){ track('buy-click'); track(id === 'buyYear' ? 'buy-year' : 'buy-life'); } }); });
+$('proKey').addEventListener('keydown', function(e){ if(e.key === 'Enter') unlock(); });
+$('treeDlg').addEventListener('click', function(e){ if(e.target === $('treeDlg')) closeTree(); });   // click on the backdrop closes
+/* another tab saved: take its copy at once, so this tab never saves an older one over it */
+window.addEventListener('storage', function(e){
+  if(e.key === PROKEY || e.key === null){ var np = lsGet(PROKEY, null); PRO = np && typeof np === 'object' ? np : {}; renderPro(); }
+  if(e.key === KEY || e.key === null){ var cur = S.cur; S = load(); if(S[cur]) S.cur = cur; HUSH = true; try{ renderAll(); }finally{ HUSH = false; } say('Updated from your other tab.'); }
+});
+
+renderAll(); recheck();
+var scrolled = false; window.addEventListener('scroll', function(){ if(window.scrollY > 200) scrolled = true; }, {passive: true});
+try{ var seenPro = false, proT = 0; new IntersectionObserver(function(es){ es.forEach(function(x){
+  clearTimeout(proT);
+  if(x.isIntersecting && !seenPro && !isPro()) proT = setTimeout(function(){ if(!scrolled) return; seenPro = true; trackOnce('pro-view'); }, 2000);
+}); }, {threshold: 0.4}).observe($('proSec')); }catch(e){}
+if(SELFTEST){ window.goatcounter = window.goatcounter || {}; window.goatcounter.no_onload = true; }   // a self-test is not a visit: no pageview, only the tagged events
+if(GC_CODE){ var gs = document.createElement('script'); gs.async = true; gs.src = '//gc.zgo.at/count.js'; gs.setAttribute('data-goatcounter', 'https://' + GC_CODE + '.goatcounter.com/count'); document.head.appendChild(gs); }
+(function(){
+  var q = new URLSearchParams(location.search);
+  var via = (q.get('via') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20), af = (q.get('a') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+  function first(ev){ if(SELFTEST) return true; var d = lsGet('cb.seen', {}); if(!d || typeof d !== 'object') d = {}; if(d[ev]) return false; d[ev] = 1; lsSet('cb.seen', d); return true; }   // landing events count browsers, not reloads (attack r1 #14)
+  if(VIA_EV && first('via-' + VIA_EV)) track('via-' + VIA_EV);
+  if(UNSHARE && first('unshare-' + UNSHARE)) track('unshare-' + UNSHARE);
+  if(af && first('aff-' + af)) track('aff-' + af);
+  var boughtNow = q.get('bought') === '1';
+  if(boughtNow){ try{ sessionStorage.setItem('cb.bought', '1'); q.delete('bought'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q.toString() : '') + location.hash); }catch(e){} }   // a reload doesn't count it again
+  if(boughtNow){ trackOnce('bought-return'); seenPro = true; if(!isPro()) setTimeout(function(){ $('proSec').scrollIntoView(); $('proKey').focus(); }, 400); }   // back from paying: not a pro-view
+  if(via.indexOf('selftest') === 0 && q.get('fire') === 'all') ALL_EV.forEach(function(n){ track(n); });   // live check only: every event once, all tagged .selftest*
+})();
+window.CBP = {state: function(){ return S; }, codes: function(){ return C; }, pending: function(){ return QUEUE.length + (SENDING ? 1 : 0); }, queue: function(){ return QUEUE.slice(); }};   // for tests
+})();
+</script>
+</body>
+</html>

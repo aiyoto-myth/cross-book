@@ -831,6 +831,28 @@ function trackOnce(name){
   if(PERSIST[name] && !SELFTEST && onceGet()[name]) return;
   track(name);
 }
+/* ---------- unified funnel (marketing/FUNNEL_STANDARD.md, 12-06): the same u-* names in every tool, sent on top of the events above ----------
+   u-start / u-result / u-export / u-wall / u-return: once per tab (a reload included), plus a copy tagged .mail (this tab came in on a letter
+   code cba-/cbc-xxxx / cbbNNNN or its -s pass-on) or .web. u-size-<tier>: active crosses in their own book (what the free line counts: 5).
+   The highest tier sent is kept in this browser; a jump sends every tier in between, so u-size-X counts browsers whose book ever had X
+   active crosses. The example book never counts. Self-tests send only "<event>.selftest*" (track does that); ?via=selftestN&fire=u sends
+   each u-* once (kept out of fire=all, whose test checks that run's exact list). */
+var U_EVENTS = ['u-start', 'u-result', 'u-export', 'u-wall', 'u-return', 'u-size-1', 'u-size-2', 'u-size-3-5', 'u-size-6-10', 'u-size-11-20', 'u-size-21-50', 'u-size-51+'];
+var U_MAIL = (function(){ var v = ''; try{ v = (new URLSearchParams(location.search).get('via') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20); }catch(e){}
+  if(!v){ try{ v = sessionStorage.getItem('cb.src') || ''; }catch(e){} } return OWN_RE.test(v); })();
+var U_ONCE = {}, U_SIZE = -1, U_TIERS = ['1', '2', '3-5', '6-10', '11-20', '21-50', '51+'];
+function uOnce(name){ if(U_ONCE[name]) return true; U_ONCE[name] = 1; try{ var o = JSON.parse(sessionStorage.getItem('cb.u1') || '{}') || {}; if(o[name]) return true; o[name] = 1; sessionStorage.setItem('cb.u1', JSON.stringify(o)); }catch(e){} return false; }
+function trackU(name){ if(HUSH || uOnce(name)) return; track(name); if(!SELFTEST) track(name + (U_MAIL ? '.mail' : '.web')); }
+function uSize(n){
+  var t = n >= 51 ? 6 : n >= 21 ? 5 : n >= 11 ? 4 : n >= 6 ? 3 : n >= 3 ? 2 : n >= 2 ? 1 : n >= 1 ? 0 : -1, had = U_SIZE;
+  try{ var k = parseInt(localStorage.getItem('cb.usize'), 10); if(k > had) had = Math.min(k, 6); }catch(e){}   // another tab may have sent it
+  if(t <= had) return;
+  U_SIZE = t; try{ localStorage.setItem('cb.usize', String(t)); }catch(e){}
+  for(var i = had + 1; i <= t; i++) trackU('u-size-' + U_TIERS[i]);
+}
+function uDay(t){ var d = t ? new Date(t) : new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+/* their own book changed (or a backup of it was opened) */
+function uEdit(){ if(S.cur !== 'mine' || !S.mine) return; trackU('u-start'); try{ if(!localStorage.getItem('cb.uday')) localStorage.setItem('cb.uday', uDay()); }catch(e){} uSize(activeCrosses(S.mine)); }
 /* own-book use; "back-again" = a change in their own book 3+ days after their first own cross */
 function ownUse(ev){
   if(S.cur !== 'mine') return;
@@ -892,7 +914,7 @@ var PRO = lsGet(PROKEY, null); if(!PRO || typeof PRO !== 'object') PRO = {};
 function isPro(){ return !!(PRO.email || PRO.gift); }
 function say(t){ var el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(function(){ el.classList.remove('on'); }, 4200); }
 function proGate(why, where){
-  trackOnce('pro-limit');
+  trackOnce('pro-limit'); trackU('u-wall');
   var t = why + ' needs Pro (' + BUY.life.price + ' once or ' + BUY.year.price + ' a year).';
   var el = $(where); if(el){ el.innerHTML = esc(t) + ' <a href="#proSec">See Pro</a>'; el.hidden = false; } else say(t);
 }
@@ -1115,7 +1137,7 @@ function printLabels(){
   $('printArea').innerHTML = h;
   $('pageSize').textContent = '@media print{@page{size:' + (f.page === 'A4' ? 'A4' : 'letter') + ';margin:0}}';
   doPrint();
-  if(S.cur === 'mine') ownUse('label-print'); else trackOnce('label-print-ex');
+  if(S.cur === 'mine'){ ownUse('label-print'); trackU('u-export'); } else trackOnce('label-print-ex');
 }
 function doPrint(){
   document.body.classList.add('printing');
@@ -1151,7 +1173,7 @@ function printTree(){
 }
 
 /* ---------- changes ---------- */
-function changed(){ save(); if(S.cur === 'mine'){ ownUse('tool-start'); } else trackOnce('try-ex'); }
+function changed(){ save(); if(S.cur === 'mine'){ ownUse('tool-start'); uEdit(); } else trackOnce('try-ex'); }
 function showDone(L){
   var b = B(); recode();
   $('crossDone').innerHTML = '<span class="big">' + esc(C[L.id]) + '</span><div><b>Saved. Write ' + esc(C[L.id]) + ' on the tag.</b><br>' + esc(CB.ped(b, L.id, C)) + '<br><span class="help">When you pick the fruit, open it in Your book and set the status to "Seed saved".</span></div>';
@@ -1167,7 +1189,7 @@ function saveCross(inExample){
   OPEN[L.id] = 0; keepOpen();
   $('cFlw').value = ''; $('cTag').value = '';
   changed(); rerender(); showDone(L);
-  if(S.cur === 'mine'){ ownUse('cross-made'); if(activeCrosses(b) >= 3) trackOnce('cross-3'); }
+  if(S.cur === 'mine'){ ownUse('cross-made'); if(activeCrosses(b) >= 3) trackOnce('cross-3'); trackU('u-result'); }   // u-result = a cross saved in their own book (its code and pedigree)
   else trackOnce('cross-made-ex');
 }
 /* "Start my own book with it": the example's varieties come along by name; example plants can't (they aren't the user's) */
@@ -1251,7 +1273,7 @@ function importCrosses(){
     added++;
   });
   changed(); rerender();
-  if(added){ ownUse('import-crosses'); ownUse('cross-made'); if(activeCrosses(b) >= 3) trackOnce('cross-3'); }
+  if(added){ ownUse('import-crosses'); ownUse('cross-made'); if(activeCrosses(b) >= 3) trackOnce('cross-3'); if(S.cur === 'mine'){ uEdit(); trackU('u-result'); } }
   if(newVars) ownUse('var-added');
   msg.textContent = 'Added ' + added + ' cross' + (added === 1 ? '' : 'es') + (newVars ? ' and ' + newVars + ' new varieties' : '') + '.' + (renamed.length ? ' ' + renamed.length + ' of your codes were taken or too close to another code, so those got new codes (yours is in the notes).' : '') + (skipped ? ' ' + skipped + ' skipped' + (limitHit(b) ? ': free covers ' + FREE_X + ' crosses.' : ' (same mother and father, or a parent marked Failed).') : '');
   if(skipped && limitHit(b)) limitGate(b);
@@ -1360,7 +1382,7 @@ function restore(file){
     if(S.mine && CB.lotList(S.mine).length && !confirm('Replace the book in this browser with the backup? (' + CB.lotList(book).length + ' lots, ' + Object.keys(book.plants).length + ' plants)')) return;
     S.mine = book; S.cur = 'mine'; S.ticks.mine = {}; OPEN = {}; keepOpen(); save(); renderAll();
     msg.textContent = ''; say('Backup restored: ' + CB.lotList(book).length + ' lots, ' + Object.keys(book.plants).length + ' plants.');
-    trackOnce('restore');
+    trackOnce('restore'); uEdit();
   };
   r.readAsText(file);
 }
@@ -1490,7 +1512,7 @@ document.addEventListener('click', function(e){
     case 'btnTreePrint': printTree(); return;
     case 'btnBackup': download('cross-book-backup-' + stamp() + '.json', JSON.stringify({app: 'cross-book', saved: new Date().toISOString(), book: B()}, null, 1), 'application/json'); if(S.cur === 'mine') ownUse('backup'); return;
     case 'btnRestore': $('fileIn').click(); return;
-    case 'btnCsv': download('cross-book-' + stamp() + '.csv', '﻿' + CB.csv(B()), 'text/csv'); if(S.cur === 'mine') ownUse('csv'); return;
+    case 'btnCsv': download('cross-book-' + stamp() + '.csv', '﻿' + CB.csv(B()), 'text/csv'); if(S.cur === 'mine'){ ownUse('csv'); trackU('u-export'); } return;
     case 'btnShare': var Lk = shareLink(); copyText(Lk).then(function(ok){ say(ok ? 'Link copied. Paste it into an email, a message or a forum post.' : 'Couldn\'t copy. The link is ' + Lk); }); trackOnce('share-copy'); return;
     case 'btnUnlock': unlock(); return;
     case 'buyLife': buyClick(e, t, 'life'); return;
@@ -1529,7 +1551,10 @@ if(GC_CODE){ var gs = document.createElement('script'); gs.async = true; gs.src 
   var boughtNow = q.get('bought') === '1';
   if(boughtNow){ try{ sessionStorage.setItem('cb.bought', '1'); q.delete('bought'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q.toString() : '') + location.hash); }catch(e){} }   // a reload doesn't count it again
   if(boughtNow){ trackOnce('bought-return'); seenPro = true; if(!isPro()) setTimeout(function(){ $('proSec').scrollIntoView(); $('proKey').focus(); }, 400); }   // back from paying: not a pro-view
-  if(via.indexOf('selftest') === 0 && q.get('fire') === 'all') ALL_EV.forEach(function(n){ track(n); });   // live check only: every event once, all tagged .selftest*
+  if(via.indexOf('selftest') === 0 && q.get('fire') === 'all') ALL_EV.forEach(function(n){ track(n); });
+  if(via.indexOf('selftest') === 0 && q.get('fire') === 'u') U_EVENTS.forEach(function(n){ track(n); });   // u-* laptop check
+  /* u-return: their own book was saved on an earlier day (before 12-06: the first own tool-start / cross stands in) */
+  if(S.mine && (CB.lotList(S.mine).length || activeCrosses(S.mine))){ var ud = ''; try{ ud = localStorage.getItem('cb.uday') || ''; if(!ud){ var o1 = onceGet(), t1 = Math.min(o1['tool-start'] || Infinity, o1['cross-made'] || Infinity); ud = uDay(isFinite(t1) ? t1 : 0); localStorage.setItem('cb.uday', ud); } }catch(e){} if(ud && ud < uDay()) trackU('u-return'); }   // live check only: every event once, all tagged .selftest*
 })();
 window.CBP = {state: function(){ return S; }, codes: function(){ return C; }, pending: function(){ return QUEUE.length + (SENDING ? 1 : 0); }, queue: function(){ return QUEUE.slice(); }};   // for tests
 })();

@@ -721,7 +721,7 @@ var CB = (function(){
     if(Array.isArray(B.traits)){ var tseen = {}; out.traits = B.traits.filter(function(t){ return t && typeof t.id === 'string' && /^[a-z0-9]{1,12}$/.test(t.id) && !(t.id in Object.prototype) && !tseen[t.id] && (tseen[t.id] = 1); }).slice(0, 24).map(function(t){ return {id: t.id, name: str(t.name, 30).trim() || 'Trait', kind: t.kind === 'note' ? 'note' : 'score'}; }); }
     var ID = /^[a-z0-9]{1,16}$/;
     Object.keys(B.lots).slice(0, 5000).forEach(function(k){
-      var L = B.lots[k]; if(!ID.test(k) || !L || typeof L !== 'object' || ['var', 'cross', 'self', 'open', 'bulk'].indexOf(L.kind) < 0) return;
+      var L = B.lots[k]; if(!ID.test(k) || (k in Object.prototype) || !L || typeof L !== 'object' || ['var', 'cross', 'self', 'open', 'bulk'].indexOf(L.kind) < 0) return;
       var o = {id: k, kind: L.kind, c: +L.c || 0, name: str(L.name, 80), notes: str(L.notes, 500), date: /^\d{4}-\d{2}-\d{2}$/.test(str(L.date)) ? L.date : '', seeds: str(L.seeds, 8), maxN: Math.max(0, Math.floor(+L.maxN) || 0)};
       if(L.kind === 'var'){ o.code = cleanCode(L.code) || 'V'; o.species = str(L.species, 60); o.source = str(L.source, 80); }
       if(L.kind === 'cross'){ o.code = cleanCode(L.code) || 'X'; o.mother = validRef(L.mother); o.father = validRef(L.father); o.flowers = str(L.flowers, 6); o.tag = str(L.tag, 60); }
@@ -732,7 +732,7 @@ var CB = (function(){
       out.lots[k] = o;
     });
     Object.keys(B.plants).slice(0, 20000).forEach(function(k){
-      var p = B.plants[k]; if(!ID.test(k) || !p || typeof p !== 'object' || !out.lots[p.lot]) return;
+      var p = B.plants[k]; if(!ID.test(k) || (k in Object.prototype) || !p || typeof p !== 'object' || !own(out.lots, p.lot)) return;
       var t = {}; if(p.traits && typeof p.traits === 'object') out.traits.forEach(function(tr){ if(own(p.traits, tr.id) && p.traits[tr.id] != null) t[tr.id] = str(p.traits[tr.id], 60); });
       out.plants[k] = {id: k, lot: p.lot, n: Math.max(1, Math.floor(+p.n) || 1), year: Math.floor(+p.year) || null, keep: !!p.keep, traits: t, notes: str(p.notes, 300), c: +p.c || 0, sn: Math.max(0, Math.floor(+p.sn) || 0)};
     });
@@ -833,10 +833,11 @@ function shareLink(){
 var FUNNEL_EV = {'tool-start':1, 'cross-made':1, 'grown':1, 'seed-saved':1, 'tree-open':1, 'label-print':1, 'csv':1, 'backup':1, 'pro-view':1, 'pro-limit':1, 'buy-click':1, 'pro-unlocked':1, 'pro-gift':1, 'share-copy':1};
 var ALL_EV = ['try-ex','cross-made-ex','tool-start','var-added','import-list','import-crosses','cross-made','cross-3','grown','scored','kept','seed-saved','bulk-saved','tree-open','tree-open-ex','label-print','label-print-ex',
               'csv','backup','restore','example-clear','back-again','pro-view','pro-limit','buy-click','buy-month','bought-return','pro-unlocked','pro-notfound','pro-gift','pro-lapsed','share-copy'];
-var ONCE = {}, QUEUE = [], SENDING = false, GC_READY = 0, HUSH = false;
+var ONCE = {}, QUEUE = [], SENDING = false, GC_READY = 0, WAITS = 0, HUSH = false;
 var SELFTEST = SRC.indexOf('selftest') === 0;   // self-tests send only "<event>.selftest*", never the real counts
 function track(name){
   try{
+    if(QUEUE.length >= 200) QUEUE.shift();
     if(SELFTEST){ if(name.indexOf('via-') !== 0) name = name + '.' + SRC; QUEUE.push(name); drain(); return; }
     if(SRC && FUNNEL_EV[name]) QUEUE.push(name + '.' + SRC);
     QUEUE.push(name); drain();
@@ -845,7 +846,8 @@ function track(name){
 /* One hit every 700 ms; the first waits 1.5 s after count.js is ready (GoatCounter drops more than ~4/s per visitor). */
 function drain(){
   if(SENDING || !QUEUE.length) return;
-  if(!(window.goatcounter && window.goatcounter.count)){ SENDING = true; setTimeout(function(){ SENDING = false; drain(); }, 400); return; }
+  if(!(window.goatcounter && window.goatcounter.count)){ if(++WAITS > 75){ QUEUE.length = 0; return; } SENDING = true; setTimeout(function(){ SENDING = false; drain(); }, 400); return; }
+  WAITS = 0;
   if(!GC_READY){ GC_READY = Date.now(); }
   if(Date.now() - GC_READY < 1500){ SENDING = true; setTimeout(function(){ SENDING = false; drain(); }, 1500 - (Date.now() - GC_READY)); return; }
   var n = QUEUE.shift(); SENDING = true;
@@ -1192,7 +1194,8 @@ function printLabels(){
 }
 function doPrint(){
   document.body.classList.add('printing');
-  var done = function(){ document.body.classList.remove('printing'); $('pageSize').textContent = ''; window.removeEventListener('afterprint', done); };
+  var ran = false;
+  var done = function(){ if(ran) return; ran = true; document.body.classList.remove('printing'); $('pageSize').textContent = ''; $('printArea').innerHTML = ''; window.removeEventListener('afterprint', done); };
   window.addEventListener('afterprint', done);
   setTimeout(function(){ window.print(); setTimeout(done, 1500); }, 50);
 }
@@ -1215,7 +1218,7 @@ function openTree(ref){
   var d = $('treeDlg'); if(d.showModal) d.showModal(); else d.setAttribute('open', '');
   if(S.cur === 'mine') ownUse('tree-open'); else trackOnce('tree-open-ex');
 }
-function closeTree(){ var d = $('treeDlg'); if(d.close) d.close(); else d.removeAttribute('open'); }
+function closeTree(){ var d = $('treeDlg'); if(d.close) d.close(); else d.removeAttribute('open'); $('treeBody').innerHTML = ''; TREE_REF = null; }
 function printTree(){
   if(!TREE_REF) return;
   $('printArea').innerHTML = '<div style="padding:12mm;font-family:Public Sans,Arial,sans-serif;color:#000"><h2 style="font-family:Zilla Slab,Georgia,serif">' + esc($('treeTitle').textContent) + '</h2><p>' + esc(CB.ped(B(), TREE_REF.t === 'lot' ? TREE_REF.id : B().plants[TREE_REF.id].lot, C)) + '</p>' + treeHtml(TREE_REF) + '</div>';
@@ -1260,7 +1263,7 @@ function crossToMine(){
    become varieties; a parent can also be a code already in the book (a plant like X24-01-2-7). */
 function parseDate(t){
   t = String(t || '').trim(); var m;
-  if((m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t))) return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+  if((m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t))){ var mo0 = +m[2], d0 = +m[3]; if(mo0 >= 1 && mo0 <= 12 && d0 >= 1 && d0 <= 31) return m[1] + '-' + ('0' + mo0).slice(-2) + '-' + ('0' + d0).slice(-2); }
   if((m = /^(\d{1,2})[\/.](\d{1,2})[\/.](\d{2,4})$/.exec(t))){ var y = m[3].length === 2 ? '20' + m[3] : m[3], a = +m[1], c = +m[2], mo = a > 12 ? c : a, d = a > 12 ? a : c; if(mo >= 1 && mo <= 12 && d >= 1 && d <= 31) return y + '-' + ('0' + mo).slice(-2) + '-' + ('0' + d).slice(-2); }
   if((m = /^((19|20)\d\d)$/.exec(t))) return m[1] + '-01-01';
   return '';
@@ -1401,7 +1404,7 @@ function delLot(id){
   if(why){ if(err) err.textContent = 'Can\'t delete ' + C[id] + ': ' + why + ' Delete that first.'; return; }
   var n = CB.plantsOf(b, id).length;
   if(!confirm('Delete ' + C[id] + (n ? ' and its ' + n + ' plants' : '') + '?')) return;
-  CB.remove(b, {t: 'lot', id: id}); delete ticks()[id]; changed(); rerender();
+  CB.remove(b, {t: 'lot', id: id}); delete ticks()[id]; delete OPEN[id]; delete SORT[id]; keepOpen(); changed(); rerender();
 }
 function delPlant(id){
   var b = B(), why = CB.inUse(b, {t: 'plant', id: id});
@@ -1410,10 +1413,10 @@ function delPlant(id){
   if(has && !confirm('Delete plant ' + C[id] + ' and its scores?')) return;
   CB.remove(b, {t: 'plant', id: id}); changed(); rerender();
 }
-function resetCrossForm(){ $('crossDone').hidden = true; $('crossErr').textContent = ''; $('crossGate').hidden = true; $('exChoice').hidden = true; $('cMom').value = ''; $('cDad').value = ''; }
+function resetCrossForm(){ $('crossDone').hidden = true; $('crossDone').innerHTML = ''; $('crossErr').textContent = ''; $('crossGate').hidden = true; $('exChoice').hidden = true; $('cMom').value = ''; $('cDad').value = ''; }
 function startMine(keepForm){
   if(!S.mine){ S.mine = CB.blank(); trackOnce('example-clear'); }
-  S.cur = 'mine'; OPEN = {}; keepOpen(); if(!keepForm) resetCrossForm();
+  S.cur = 'mine'; OPEN = {}; SORT = {}; keepOpen(); if(!keepForm) resetCrossForm();
   save(); renderAll();
   $('crossCard').scrollIntoView({block: 'start'});
   if(!CB.lotList(B()).length){ $('varForm').hidden = false; $('btnVarOpen').setAttribute('aria-expanded', 'true'); setTimeout(function(){ $('vName').focus(); }, 300); }
@@ -1431,10 +1434,11 @@ function restore(file){
     try{ d = JSON.parse(r.result); book = d && d.app === 'cross-book' ? CB.clean(d.book) : null; }catch(e){ book = null; }
     if(!book){ msg.textContent = 'That file isn\'t a Cross Book backup.'; return; }
     if(S.mine && CB.lotList(S.mine).length && !confirm('Replace the book in this browser with the backup? (' + CB.lotList(book).length + ' lots, ' + Object.keys(book.plants).length + ' plants)')) return;
-    S.mine = book; S.cur = 'mine'; S.ticks.mine = {}; OPEN = {}; keepOpen(); save(); renderAll();
+    S.mine = book; S.cur = 'mine'; S.ticks.mine = {}; OPEN = {}; SORT = {}; keepOpen(); save(); renderAll();
     msg.textContent = ''; say('Backup restored: ' + CB.lotList(book).length + ' lots, ' + Object.keys(book.plants).length + ' plants.');
     trackOnce('restore'); uEdit();
   };
+  r.onerror = function(){ $('restoreMsg').textContent = 'Couldn\'t read that backup file.'; };
   r.readAsText(file);
 }
 
@@ -1468,7 +1472,7 @@ function unlock(){
     unlocking = true; msg.textContent = 'Checking…';
     sha256hex(v.toUpperCase().replace(/\s+/g, '')).then(function(hx){ return giftAsk(hx).then(function(ok){ return [hx, ok]; }); }).then(function(x){
       unlocking = false;
-      if(x[1]){ PRO = {gift: x[0].slice(0, 12)}; lsSet(PROKEY, PRO); PRO_ENDED = false; track('pro-gift'); track('gift-' + x[0].slice(0, 8)); msg.textContent = ''; renderPro(); say('Pro unlocked. Enjoy!'); }
+      if(x[1]){ PRO = {gift: x[0].slice(0, 12)}; lsSet(PROKEY, PRO); PRO_ENDED = false; track('pro-gift'); track('gift-' + x[0].slice(0, 8)); msg.textContent = ''; renderPro(); renderBookMeta(); say('Pro unlocked. Enjoy!'); }
       else msg.innerHTML = '<span class="err">That code didn\'t match. Check the email it came in, or use the email you paid with.</span>';
     }, function(){ unlocking = false; msg.innerHTML = '<span class="err">Couldn\'t check that code right now. It may be fine: wait a few minutes and try again.</span>'; });
     return;
@@ -1478,7 +1482,7 @@ function unlock(){
     .then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); })
     .then(function(j){
       unlocking = false;
-      if(j && j.ok && j.valid){ PRO = {email: v.toLowerCase(), t: Date.now()}; lsSet(PROKEY, PRO); PRO_ENDED = false; track('pro-unlocked'); msg.textContent = ''; renderPro(); say('Pro unlocked. Thank you!'); }
+      if(j && j.ok && j.valid){ PRO = {email: v.toLowerCase(), t: Date.now()}; lsSet(PROKEY, PRO); PRO_ENDED = false; track('pro-unlocked'); msg.textContent = ''; renderPro(); renderBookMeta(); say('Pro unlocked. Thank you!'); }
       else if(j && j.ok){ track('pro-notfound'); msg.innerHTML = '<span class="err">No purchase found for that email. Use the email you typed at checkout. Just paid? Wait a minute and try again.</span>'; }
       else throw new Error('bad reply');
     }).catch(function(){ unlocking = false; msg.innerHTML = '<span class="err">Couldn\'t reach the checker right now. Check your connection, or wait a few minutes and try again.</span>'; });
@@ -1491,7 +1495,7 @@ function recheck(){
     .then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
       if(!j || !j.ok) return;
       if(j.valid){ PRO.t = Date.now(); lsSet(PROKEY, PRO); return; }
-      PRO = {}; try{ localStorage.removeItem(PROKEY); }catch(e){} PRO_ENDED = true; track('pro-lapsed'); renderPro();
+      PRO = {}; try{ localStorage.removeItem(PROKEY); }catch(e){} PRO_ENDED = true; track('pro-lapsed'); renderPro(); renderBookMeta();
     }).catch(function(){});
 }
 function buyClick(e, a, tier){
@@ -1508,7 +1512,7 @@ document.addEventListener('input', function(e){
   var t = e.target, b = B();
   if(t.id === 'q'){ renderLots(); fillRefSelects(); return; }
   var art = t.closest && t.closest('[data-lot]');
-  if(art && t.hasAttribute('data-lf')){ var f = t.getAttribute('data-lf'); if(['name', 'species', 'source', 'flowers', 'tag', 'seeds', 'notes'].indexOf(f) >= 0){ lot(art.getAttribute('data-lot'))[f] = t.value; changed(); } return; }
+  if(art && t.hasAttribute('data-lf')){ var f = t.getAttribute('data-lf'), L = lot(art.getAttribute('data-lot')); if(L && ['name', 'species', 'source', 'flowers', 'tag', 'seeds', 'notes'].indexOf(f) >= 0){ L[f] = t.value; changed(); } return; }
   if(t.hasAttribute('data-trait') && t.tagName === 'INPUT'){ var p = plantOf(t); if(p){ p.traits[t.getAttribute('data-trait')] = t.value; changed(); ownUse('scored'); } return; }
   if(t.hasAttribute('data-pnotes')){ var p2 = plantOf(t); if(p2){ p2.notes = t.value; changed(); } return; }
   if(t.hasAttribute('data-tname')){ var tid = t.closest('[data-tid]').getAttribute('data-tid'); b.traits.forEach(function(x){ if(x.id === tid) x.name = t.value.slice(0, 30); }); save(); return; }
@@ -1548,9 +1552,9 @@ document.addEventListener('click', function(e){
     case 'btnPasteOpen': var pb = $('pasteBox'); pb.hidden = !pb.hidden; t.setAttribute('aria-expanded', String(!pb.hidden)); return;
     case 'btnPaste': pasteVarieties(); return;
     case 'btnMine': startMine(); return;
-    case 'btnResetEx': S.ex = example(); S.ticks.ex = {}; OPEN = {}; keepOpen(); resetCrossForm(); save(); renderAll(); say('Example book restored.'); return;
+    case 'btnResetEx': S.ex = example(); S.ticks.ex = {}; OPEN = {}; SORT = {}; keepOpen(); resetCrossForm(); save(); renderAll(); say('Example book restored.'); return;
     case 'btnEmptyEx':
-    case 'btnShowEx': S.cur = 'ex'; OPEN = {}; keepOpen(); resetCrossForm(); save(); renderAll(); window.scrollTo(0, 0); return;
+    case 'btnShowEx': S.cur = 'ex'; OPEN = {}; SORT = {}; keepOpen(); resetCrossForm(); save(); renderAll(); window.scrollTo(0, 0); return;
     case 'btnTickAll': var tkAll = ticks(); sortedLots(B()).forEach(function(L){ if(L.kind !== 'var') tkAll[L.id] = 1; }); save(); rerender(); return;
     case 'btnTickNone': S.ticks[S.cur] = {}; save(); rerender(); return;
     case 'btnExTry': $('exChoice').hidden = true; saveCross(true); return;
@@ -1577,18 +1581,21 @@ function copyText(t){
 $('buyMonth').addEventListener('auxclick', function(e){ if(e.button === 1){ track('buy-click'); track('buy-month'); } });
 $('proKey').addEventListener('keydown', function(e){ if(e.key === 'Enter') unlock(); });
 $('treeDlg').addEventListener('click', function(e){ if(e.target === $('treeDlg')) closeTree(); });   // click on the backdrop closes
+$('treeDlg').addEventListener('close', function(){ $('treeBody').innerHTML = ''; TREE_REF = null; });
 /* another tab saved: take its copy at once, so this tab never saves an older one over it */
 window.addEventListener('storage', function(e){
-  if(e.key === PROKEY || e.key === null){ var np = lsGet(PROKEY, null); PRO = np && typeof np === 'object' ? np : {}; renderPro(); }
+  if(e.key === PROKEY || e.key === null){ var np = lsGet(PROKEY, null); PRO = np && typeof np === 'object' ? np : {}; renderPro(); renderBookMeta(); }
   if(e.key === KEY || e.key === null){ var cur = S.cur; S = load(); if(S[cur]) S.cur = cur; HUSH = true; try{ renderAll(); }finally{ HUSH = false; } say('Updated from your other tab.'); }
 });
 
 renderAll(); recheck();
-var scrolled = false; window.addEventListener('scroll', function(){ if(window.scrollY > 200) scrolled = true; }, {passive: true});
-try{ var seenPro = false, proT = 0; new IntersectionObserver(function(es){ es.forEach(function(x){
+var scrolled = false;
+function onScroll(){ if(window.scrollY > 200){ scrolled = true; window.removeEventListener('scroll', onScroll); } }
+window.addEventListener('scroll', onScroll, {passive: true});
+if(!isPro()) try{ var seenPro = false, proT = 0, proObs = new IntersectionObserver(function(es){ es.forEach(function(x){
   clearTimeout(proT);
-  if(x.isIntersecting && !seenPro && !isPro()) proT = setTimeout(function(){ if(!scrolled) return; seenPro = true; trackOnce('pro-view'); }, 2000);
-}); }, {threshold: 0.4}).observe($('proSec')); }catch(e){}
+  if(x.isIntersecting && !seenPro && !isPro()) proT = setTimeout(function(){ if(!scrolled) return; seenPro = true; trackOnce('pro-view'); proObs.disconnect(); }, 2000);
+}); }, {threshold: 0.4}); proObs.observe($('proSec')); }catch(e){}
 if(SELFTEST){ window.goatcounter = window.goatcounter || {}; window.goatcounter.no_onload = true; }   // a self-test is not a visit: no pageview, only the tagged events
 if(GC_CODE){ var gs = document.createElement('script'); gs.async = true; gs.src = '//gc.zgo.at/count.js'; gs.setAttribute('data-goatcounter', 'https://' + GC_CODE + '.goatcounter.com/count'); document.head.appendChild(gs); }
 (function(){

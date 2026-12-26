@@ -80,6 +80,8 @@ textarea{min-height:90px}
 .sex{font-weight:800;color:var(--chili)}
 #exNote{background:var(--sun);color:#2a1b00;border-radius:10px;padding:10px 14px;margin:14px 0 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-weight:700}
 #exNote .btn{background:var(--ink);border-color:var(--ink)}
+#exNote .btn.ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
+#exNote .btn.ghost:hover:not(:disabled){background:rgba(31,42,28,.12);color:var(--ink)}
 .warnbar{background:var(--redBg);color:var(--red);border-radius:10px;padding:10px 14px;margin:14px 0 0;font-weight:700}
 .gate{background:var(--sun);color:#2a1b00;border-radius:10px;padding:8px 12px;margin:10px 0 0;font-weight:700}
 .gate a{font-weight:800}
@@ -173,6 +175,7 @@ dialog::backdrop{background:rgba(31,42,28,.55)}
 #proSec ul{padding-left:20px}
 #proSec .btn{background:var(--sun);border-color:var(--sun);color:#2a1b00;width:100%}
 #proSec .btn:hover:not(:disabled){background:#f7c65f;border-color:#f7c65f;color:#2a1b00}
+#proSec .btn.ghost{width:auto;background:transparent;color:#fff;border-color:#fff}
 #proSec .btn.ghost:hover:not(:disabled){background:rgba(255,255,255,.15);color:#fff}
 #proSec input{border-color:#8fb596;background:#fff;color:var(--ink)}
 #proSec input::placeholder{color:#566250;opacity:1}
@@ -180,8 +183,8 @@ dialog::backdrop{background:rgba(31,42,28,.55)}
 #proSec .ok{color:#cdf5d2;font-weight:800}
 #proSec .err{color:#ffd9d0}
 footer.site{margin:40px 0 30px;font-size:15px}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;max-width:min(92vw,560px);z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
-#toast.on{opacity:1}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;max-width:min(92vw,560px);z-index:30;display:none;pointer-events:none}
+#toast.on{display:block}
 #printArea{display:none}
 @media (max-width:860px){
   .hero{grid-template-columns:1fr}
@@ -224,7 +227,7 @@ footer.site{margin:40px 0 30px;font-size:15px}
     </div>
     <div class="packet" aria-hidden="true"><div class="pc">X24-01-2-7</div><span class="pg">F3</span><div class="pp">(Sugar Rush Peach × Aji Lemon Drop)</div><div class="ps">Selfed Sep 28, 2026 · 60 seeds</div></div>
   </section>
-  <div id="exNote" hidden><span>This is an example book, filled in so you can see how it works. Change anything, or start your own.</span><button class="btn small" id="btnMine">Start my own book</button><button class="btn ghost small" id="btnResetEx" style="border-color:var(--ink);color:var(--ink)">Reset example</button></div>
+  <div id="exNote" hidden><span>This is an example book, filled in so you can see how it works. Change anything, or start your own.</span><button class="btn small" id="btnMine">Start my own book</button><button class="btn ghost small" id="btnResetEx">Reset example</button></div>
   <div id="saveWarn" class="warnbar" hidden>This browser isn't saving your book (private window, or storage is full or blocked). Use "Download a backup" before you close the page.</div>
 
   <section class="card" id="crossCard" aria-labelledby="h1s">
@@ -335,7 +338,7 @@ footer.site{margin:40px 0 30px;font-size:15px}
         </div>
         <p style="margin-top:4px">Secure checkout by Whop. Card, Apple Pay or PayPal, with a receipt. 30-day refund guarantee.</p>
         <label for="proKey"><b>Already bought? Enter the email you paid with, or a gift code.</b></label>
-        <div class="row" style="margin-top:6px"><input type="text" autocomplete="email" id="proKey" placeholder="you@example.com or gift code" style="flex:1 1 220px"><button class="btn ghost" id="btnUnlock" style="width:auto;background:transparent;color:#fff;border-color:#fff">Unlock Pro</button></div>
+        <div class="row" style="margin-top:6px"><input type="text" autocomplete="email" id="proKey" placeholder="you@example.com or gift code" style="flex:1 1 220px"><button class="btn ghost" id="btnUnlock">Unlock Pro</button></div>
         <p id="proMsg" aria-live="polite"></p>
       </div>
     </div>
@@ -907,10 +910,10 @@ function example(){
     }
   }
   plants('xa', 3, 2025, [[0, '3', '3', '4', '4', 'yellow', 'bonnet'], [1, '4', '3', '5', '5', 'peach', 'bonnet'], [0, '3', '2', '3', '3', 'yellow', 'round']]);
-  B.lots.sa = {id: 'sa', kind: 'self', c: t0++, src: 'xap2', date: '2025-09-20', seeds: '120', name: '', notes: 'Bagged 3 flowers'};
+  B.lots.sa = {id: 'sa', kind: 'self', c: t0++, src: 'xap2', date: '2025-09-20', status: 'saved', seeds: '120', name: '', notes: 'Bagged 3 flowers'};
   plants('sa', 8, 2026, [[0, '3', '4', '3', '4', 'orange', 'bonnet'], [0, '2', '1', '4', '3', 'yellow', 'round'], [0, '4', '2', '3', '3', 'peach', 'long'], [0, '3', '3', '2', '2', 'red', 'bonnet', 'leaf curl'],
     [1, '5', '2', '4', '4', 'peach', 'bonnet', 'sweet, low heat'], [0, '3', '4', '4', '4', 'yellow', 'long'], [1, '5', '4', '5', '4', 'peach', 'bonnet', 'the one'], [0, '2', '3', '3', '3', 'orange', 'round']]);
-  B.lots.sb = {id: 'sb', kind: 'self', c: t0++, src: 'sap7', date: '2026-09-28', seeds: '60', name: '', notes: ''};
+  B.lots.sb = {id: 'sb', kind: 'self', c: t0++, src: 'sap7', date: '2026-09-28', status: 'saved', seeds: '60', name: '', notes: ''};
   B.lots.xb = {id: 'xb', kind: 'cross', c: t0++, code: 'X26-01', mother: {t: 'plant', id: 'sap5'}, father: {t: 'lot', id: 'vc'}, date: '2026-07-30', flowers: '3', tag: 'blue tie', status: 'set', seeds: '', name: '', notes: ''};
   B.lots.xc = {id: 'xc', kind: 'cross', c: t0++, code: 'X26-02', mother: {t: 'plant', id: 'sap7'}, father: {t: 'lot', id: 'va'}, date: '2026-08-04', flowers: '2', tag: 'white tag 7', status: 'pollinated', seeds: '', name: '', notes: 'backcross for more sugar'};
   B.n = 50;
@@ -984,8 +987,8 @@ function renderTop(){
 function lotSub(b, L){
   var bits = [], n = CB.plantsOf(b, L.id);
   if(L.kind === 'cross'){ bits.push('Crossed ' + (CB.fmtDate(L.date) || '(no date)')); bits.push(CB.STATUS_TXT[L.status]); var bc = CB.backcrossTo(b, L.id); if(bc) bits.push('backcross to ' + (bc.name || C[bc.id])); }
-  else if(L.kind === 'self' || L.kind === 'open'){ bits.push((L.kind === 'open' ? 'Open-pollinated seed from ' : 'Selfed seed from ') + 'plant ' + C[L.src]); if(L.date) bits.push(CB.fmtDate(L.date)); if(L.status !== 'saved') bits.push(CB.SEED_STATUS_TXT[L.status]); }
-  else if(L.kind === 'bulk'){ bits.push('Bulk seed of plants ' + (L.srcs || []).map(function(id){ return b.plants[id] ? b.plants[id].n : '?'; }).join(', ') + ' of ' + C[CB.srcLotId(b, L)] + (L.open ? ', open-pollinated' : '')); if(L.date) bits.push(CB.fmtDate(L.date)); if(L.status !== 'saved') bits.push(CB.SEED_STATUS_TXT[L.status]); }
+  else if(L.kind === 'self' || L.kind === 'open'){ bits.push((L.kind === 'open' ? 'Open-pollinated seed from ' : 'Selfed seed from ') + 'plant ' + C[L.src]); if(L.date) bits.push(CB.fmtDate(L.date)); if(L.status && L.status !== 'saved' && CB.SEED_STATUS_TXT[L.status]) bits.push(CB.SEED_STATUS_TXT[L.status]); }
+  else if(L.kind === 'bulk'){ bits.push('Bulk seed of plants ' + (L.srcs || []).map(function(id){ return b.plants[id] ? b.plants[id].n : '?'; }).join(', ') + ' of ' + C[CB.srcLotId(b, L)] + (L.open ? ', open-pollinated' : '')); if(L.date) bits.push(CB.fmtDate(L.date)); if(L.status && L.status !== 'saved' && CB.SEED_STATUS_TXT[L.status]) bits.push(CB.SEED_STATUS_TXT[L.status]); }
   else { if(L.species) bits.push(L.species); if(L.source) bits.push(L.source); }
   if(L.seeds) bits.push(L.seeds + ' seeds');
   if(n.length){ var kept = n.filter(function(p){ return p.keep; }).length; bits.push(n.length + (n.length === 1 ? ' plant' : ' plants') + (kept ? ', ' + kept + ' kept' : '')); }
@@ -1416,7 +1419,7 @@ function startMine(keepForm){
   if(!CB.lotList(B()).length){ $('varForm').hidden = false; $('btnVarOpen').setAttribute('aria-expanded', 'true'); setTimeout(function(){ $('vName').focus(); }, 300); }
 }
 function download(name, text, type){
-  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type: type})); a.download = name; document.body.appendChild(a); a.click();
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type: type})); a.download = name; a.hidden = true; a.tabIndex = -1; a.setAttribute('aria-hidden', 'true'); document.body.appendChild(a); a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
 function stamp(){ return today(); }

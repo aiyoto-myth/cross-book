@@ -35,13 +35,17 @@ a{color:inherit}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:absolute;left:-9999px;top:8px;z-index:100;background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-weight:800;text-decoration:none}
+.skip:focus{left:12px}
 .mono,code{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
 .wrap{max-width:1180px;margin:0 auto;padding:0 16px}
 .bar{background:var(--leaf);color:#fff}
-.bar .wrap{display:flex;align-items:center;gap:14px;min-height:56px}
-.logo{font-family:"Zilla Slab",Georgia,serif;font-weight:700;font-size:23px;display:flex;align-items:center;gap:9px;text-decoration:none}
+.bar .wrap{display:flex;align-items:center;gap:14px;min-height:60px;padding-top:6px;padding-bottom:6px}
+.logo{font-family:"Zilla Slab",Georgia,serif;font-weight:700;font-size:23px;display:flex;align-items:center;gap:9px;text-decoration:none;min-height:44px}
 .bar .sp{flex:1}
-.bar a.pro{color:var(--sun);font-weight:800;text-decoration:none;border:2px solid var(--sun);border-radius:999px;padding:3px 13px}
+.bar a.pro{display:inline-flex;align-items:center;justify-content:center;min-height:44px;color:var(--sun);font-weight:800;text-decoration:none;border:2px solid var(--sun);border-radius:999px;padding:4px 16px;transition:background .15s,color .15s}
+.bar a.pro:hover{background:var(--sun);color:#2a1b00}
 .hero{padding:30px 0 8px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end}
 .hero p.lead{font-size:clamp(17px,2vw,20px);max-width:760px}
 .packet{width:220px;background:#f7edd6;border:2px solid var(--ink);border-radius:4px 4px 10px 10px;padding:14px 14px 12px;transform:rotate(2.5deg);box-shadow:6px 6px 0 var(--kraft2);position:relative}
@@ -56,13 +60,20 @@ button{cursor:pointer}
 label{font-weight:700}
 .f label{display:block;font-size:14.5px;margin-bottom:2px}
 input[type=text],input[type=number],input[type=email],input[type=date],select,textarea{border:2px solid var(--line2);background:#fff;border-radius:9px;padding:8px 10px;min-height:44px;width:100%}
+input::placeholder,textarea::placeholder{color:#566250;opacity:1}
 textarea{min-height:90px}
 .help{font-size:15px;color:var(--ink2)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--leaf);background:var(--leaf);color:#fff;font-weight:800;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--leaf);background:var(--leaf);color:#fff;font-weight:800;text-decoration:none;transition:background .15s,border-color .15s,transform .08s}
+.btn:hover:not(:disabled){background:var(--leaf2);border-color:var(--leaf2)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn:disabled{opacity:.6;cursor:not-allowed}
 .btn.red{background:var(--chili);border-color:var(--chili)}
+.btn.red:hover:not(:disabled){background:#9c2914;border-color:#9c2914}
 .btn.ghost{background:transparent;color:var(--leaf)}
-.btn.small{min-height:38px;padding:5px 12px;font-size:15px}
-.lnk{background:none;border:0;padding:4px 2px;color:var(--leaf);font-weight:800;text-decoration:underline;min-height:34px}
+.btn.ghost:hover:not(:disabled){background:#e9f1e7;color:var(--leaf)}
+.btn.small{min-height:44px;padding:6px 14px;font-size:15px}
+.lnk{background:none;border:0;padding:6px 4px;color:var(--leaf);font-weight:800;text-decoration:underline;min-height:44px}
+.lnk:hover{color:var(--leaf2)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
@@ -81,7 +92,8 @@ textarea{min-height:90px}
 .bookMeta .cap{color:var(--chili);font-weight:800}
 .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 .seg{display:inline-flex;border:2px solid var(--leaf);border-radius:10px;overflow:hidden;flex-wrap:wrap}
-.seg button{border:0;background:#fff;color:var(--leaf);font-weight:800;min-height:40px;padding:4px 12px}
+.seg button{border:0;background:#fff;color:var(--leaf);font-weight:800;min-height:44px;padding:6px 12px}
+.seg button:hover:not([aria-pressed=true]){background:#eef5ec}
 .seg button[aria-pressed=true]{background:var(--leaf);color:#fff}
 #q{max-width:280px}
 .lot{border:2px solid var(--line);border-radius:12px;background:#fff;margin-top:10px}
@@ -89,13 +101,13 @@ textarea{min-height:90px}
 .lot.k-self,.lot.k-open{border-left:8px solid var(--leaf2)}
 .lot.k-var{border-left:8px solid var(--sun)}
 .lhead{display:grid;grid-template-columns:auto auto 1fr auto;gap:10px;align-items:center;padding:10px 12px}
-.tick{display:flex;align-items:center;justify-content:center;width:34px;height:34px}
-.tick input{width:22px;height:22px}
+.tick{display:flex;align-items:center;justify-content:center;width:44px;height:44px;cursor:pointer}
+.tick input{width:22px;height:22px;cursor:pointer}
 .stamp{font:700 17px/1 "JetBrains Mono",monospace;color:var(--chili);border:2px solid var(--chili);border-radius:6px;padding:6px 8px;white-space:nowrap;background:#fff8f2}
 .k-var .stamp{color:#6b4a00;border-color:#b98a16;background:#fff9e8}
 .k-self .stamp,.k-open .stamp{color:var(--leaf);border-color:var(--leaf2);background:#f3f9f2}
-.gen{display:inline-block;font-weight:800;font-size:13.5px;border-radius:5px;padding:1px 7px;background:var(--leaf);color:#fff;margin-right:6px;vertical-align:2px}
-.gen.st{background:#b98a16}
+.gen{display:inline-block;font-weight:800;font-size:13.5px;border-radius:5px;padding:2px 8px;background:var(--leaf);color:#fff;margin-right:6px;vertical-align:2px}
+.gen.st{background:#7d5600;color:#fff}
 .lmain b{font-weight:700}
 .lmain .sub{display:block;font-size:14.5px;color:var(--ink2)}
 .lbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
@@ -105,7 +117,7 @@ textarea{min-height:90px}
 .fields .full{grid-column:1/-1}
 .growRow{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:14px;background:#f6ecd5;border-radius:10px;padding:10px}
 .growRow input{width:96px}
-.tw{overflow-x:auto;border:2px solid var(--line);border-radius:10px;margin-top:10px;-webkit-overflow-scrolling:touch}
+.tw{position:relative;overflow-x:auto;border:2px solid var(--line);border-radius:10px;margin-top:10px;-webkit-overflow-scrolling:touch}
 table.pt{border-collapse:separate;border-spacing:0;min-width:100%;font-size:15px}
 .pt th,.pt td{border-bottom:1.5px solid var(--line);padding:6px;vertical-align:middle;text-align:left}
 .pt thead th{background:#f6ecd5;font-size:13.5px;white-space:nowrap}
@@ -113,15 +125,15 @@ table.pt{border-collapse:separate;border-spacing:0;min-width:100%;font-size:15px
 .pt thead .pc{background:#f6ecd5;z-index:2}
 .pt tr.kept td{background:#f1f8ee}
 .pt tr.kept .pc{background:#e6f2e2}
-.pt select,.pt input{min-height:38px;padding:4px 6px;font-size:15px}
-.pt select{width:58px}
+.pt select,.pt input{min-height:44px;padding:6px;font-size:15px}
+.pt select{width:62px}
 .pt input.note{min-width:120px}
 .pt input.notes{min-width:170px}
-.keep{border:2px solid var(--line2);background:#fff;border-radius:8px;width:38px;height:38px;font-size:20px;line-height:1;color:#b9a77d}
+.keep{border:2px solid var(--line2);background:#fff;border-radius:8px;width:44px;height:44px;font-size:20px;line-height:1;color:#6e5d3b}
 .keep[aria-pressed=true]{background:var(--leaf);border-color:var(--leaf);color:var(--sun)}
 .avg{font-weight:800;text-align:center}
 .seedBtns{display:flex;gap:4px;flex-wrap:nowrap}
-.x{border:0;background:transparent;font-size:20px;border-radius:8px;color:var(--ink2);width:36px;height:36px}
+.x{border:0;background:transparent;font-size:20px;border-radius:8px;color:var(--ink2);width:44px;height:44px}
 .x:hover{background:var(--redBg);color:var(--red)}
 .empty{padding:16px;border:2px dashed var(--line2);border-radius:12px;margin-top:10px;text-align:center}
 /* labels */
@@ -148,7 +160,7 @@ dialog::backdrop{background:rgba(31,42,28,.55)}
 .tn .box .d{display:block;font-size:14px;color:var(--ink2)}
 .tn.var .box{background:#fff9e8;border-color:#d8b250}
 .tn.plant .box{background:#f3f9f2;border-color:#9cc29f}
-.tn .ind{display:inline-block;color:var(--line2);font-family:"JetBrains Mono",monospace;white-space:pre;vertical-align:top}
+.tn .ind{display:inline-block;color:#7c6a47;font-family:"JetBrains Mono",monospace;white-space:pre;vertical-align:top}
 /* traits */
 .trait{display:grid;grid-template-columns:1fr 150px auto;gap:8px;margin-top:8px;align-items:center}
 .cols2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
@@ -160,8 +172,10 @@ dialog::backdrop{background:rgba(31,42,28,.55)}
 #proSec .price{font-family:"Zilla Slab",serif;font-size:42px;font-weight:700;color:var(--sun)}
 #proSec ul{padding-left:20px}
 #proSec .btn{background:var(--sun);border-color:var(--sun);color:#2a1b00;width:100%}
+#proSec .btn:hover:not(:disabled){background:#f7c65f;border-color:#f7c65f;color:#2a1b00}
+#proSec .btn.ghost:hover:not(:disabled){background:rgba(255,255,255,.15);color:#fff}
 #proSec input{border-color:#8fb596;background:#fff;color:var(--ink)}
-#proSec input::placeholder{color:#5c6656}
+#proSec input::placeholder{color:#566250;opacity:1}
 #proSec .cols{display:grid;grid-template-columns:1.1fr 1fr;gap:24px}
 #proSec .ok{color:#cdf5d2;font-weight:800}
 #proSec .err{color:#ffd9d0}
@@ -197,6 +211,7 @@ footer.site{margin:40px 0 30px;font-size:15px}
 <style id="pageSize"></style>
 </head>
 <body>
+<a class="skip" href="#app">Skip to main content</a>
 <header class="bar"><div class="wrap">
   <a class="logo" href="./"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M15 6c-1-2 0-4 2-4" stroke="#8fd19e" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M9 8c3-3 9-3 12 0 3 4 1 11-4 15-3 2.5-8 3-10 1.5C6 21 9 17 9.5 13 10 11 8 10 9 8z" fill="#e2492a"/><path d="M12 11c1 2 0 6-2 9" stroke="#ffb59f" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>Cross Book</a>
   <span class="sp"></span><a class="pro" href="#proSec">Pro</a>
@@ -213,7 +228,7 @@ footer.site{margin:40px 0 30px;font-size:15px}
   <div id="saveWarn" class="warnbar" hidden>This browser isn't saving your book (private window, or storage is full or blocked). Use "Download a backup" before you close the page.</div>
 
   <section class="card" id="crossCard" aria-labelledby="h1s">
-    <div class="hrow"><span class="step">1</span><h2 id="h1s">Log a cross</h2></div>
+    <div class="hrow"><span class="step" aria-hidden="true">1</span><h2 id="h1s">Log a cross</h2></div>
     <div class="grid2">
       <div class="f"><label for="cMom"><span class="sex">♀</span> Mother: the plant the seed grows on</label><select id="cMom"></select></div>
       <div class="f"><label for="cDad"><span class="sex">♂</span> Father: where the pollen came from</label><select id="cDad"></select></div>
@@ -231,9 +246,9 @@ footer.site{margin:40px 0 30px;font-size:15px}
       <p class="err" id="impMsg" aria-live="polite"></p>
     </div>
     <p class="err" id="crossErr" aria-live="polite"></p>
-    <p class="gate" id="crossGate" hidden></p>
+    <p class="gate" id="crossGate" aria-live="polite" hidden></p>
     <div id="exChoice" class="gate" hidden><p style="margin:0 0 8px">This would go into the example book. Is it a real cross of yours?</p><div class="row"><button class="btn small" id="btnExMine">Start my own book with it</button><button class="btn ghost small" id="btnExTry" style="background:#fff">Just try it in the example</button></div></div>
-    <div id="crossDone" hidden></div>
+    <div id="crossDone" aria-live="polite" hidden></div>
     <div class="varForm" id="varForm" hidden>
       <div class="grid3">
         <div class="f"><label for="vName">Variety name</label><input type="text" id="vName" maxlength="80" placeholder="Aji Charapita"></div>
@@ -247,7 +262,7 @@ footer.site{margin:40px 0 30px;font-size:15px}
   </section>
 
   <section class="card" aria-labelledby="h2s">
-    <div class="hrow"><span class="step">2</span><h2 id="h2s">Your book</h2></div>
+    <div class="hrow"><span class="step" aria-hidden="true">2</span><h2 id="h2s">Your book</h2></div>
     <p class="help">Open a cross or seed lot to grow plants from it, score them, and save seed from the ones you keep. Saved seed gets the next generation's code by itself.</p>
     <div class="bookMeta" id="bookMeta"></div>
     <div class="tools">
@@ -259,7 +274,7 @@ footer.site{margin:40px 0 30px;font-size:15px}
   </section>
 
   <section class="card" aria-labelledby="h3s">
-    <div class="hrow"><span class="step">3</span><h2 id="h3s">Print seed-packet labels and plant tags</h2></div>
+    <div class="hrow"><span class="step" aria-hidden="true">3</span><h2 id="h3s">Print seed-packet labels and plant tags</h2></div>
     <div class="lbGrid">
       <div class="f"><label for="lbWhat">What to print</label><select id="lbWhat"><option value="ticked">Packets: lots ticked in your book</option><option value="plants">Tags: plants of one lot</option></select></div>
       <div class="f" id="lbLotWrap"><label for="lbLot">Lot</label><select id="lbLot"></select></div>
@@ -271,9 +286,9 @@ footer.site{margin:40px 0 30px;font-size:15px}
       </select></div>
       <div class="f"><label for="lbSkip">Start at label number</label><input type="text" inputmode="numeric" id="lbSkip" value="1" maxlength="3"></div>
     </div>
-    <label style="display:flex;gap:8px;align-items:center;margin-top:10px" id="lbKeepWrap"><input type="checkbox" id="lbKeep" style="width:20px;height:20px"> Kept plants only</label>
+    <label style="display:inline-flex;gap:8px;align-items:center;margin-top:10px;min-height:44px;cursor:pointer" id="lbKeepWrap"><input type="checkbox" id="lbKeep" style="width:20px;height:20px"> Kept plants only</label>
     <div class="row" id="lbTickTools" style="margin-top:10px"><button class="btn ghost small" id="btnTickAll">Tick all crosses &amp; seed lots</button><button class="btn ghost small" id="btnTickNone" hidden>Untick all</button></div>
-    <div id="lbPrev" aria-live="polite"></div>
+    <div id="lbPrev" aria-live="polite" tabindex="0"></div>
     <div class="row" style="margin-top:10px"><button class="btn" id="btnLbPrint">Print labels</button><span class="help">Print at 100% (Actual size), margins None, so labels line up with the sheet.</span></div>
   </section>
 
@@ -325,15 +340,15 @@ footer.site{margin:40px 0 30px;font-size:15px}
       </div>
     </div>
   </section>
-  <footer class="site">
-    <p><b>Your book stays in this browser.</b> Nothing you type is uploaded; it's saved on this device so it's here next time. Download a backup to keep a copy.</p>
-    <p>Cross Book is made by Sam's Bench · <a href="https://samsbench.com/">All tools at samsbench.com</a></p>
-    <p class="sb-contact" style="margin:10px 0 0;font-size:14px">Questions or refunds: <a href="mailto:sam@samsbench.com">sam@samsbench.com</a> · <a href="https://samsbench.com/privacy/">Privacy</a> · <a href="https://samsbench.com/terms/">Terms</a> · <a href="https://samsbench.com/refund/">Refunds (30 days)</a></p>
-  </footer>
 </main>
+<footer class="site"><div class="wrap">
+  <p><b>Your book stays in this browser.</b> Nothing you type is uploaded; it's saved on this device so it's here next time. Download a backup to keep a copy.</p>
+  <p>Cross Book is made by Sam's Bench · <a href="https://samsbench.com/">All tools at samsbench.com</a></p>
+  <p class="sb-contact" style="margin:10px 0 0;font-size:14px">Questions or refunds: <a href="mailto:sam@samsbench.com">sam@samsbench.com</a> · <a href="https://samsbench.com/privacy/">Privacy</a> · <a href="https://samsbench.com/terms/">Terms</a> · <a href="https://samsbench.com/refund/">Refunds (30 days)</a></p>
+</div></footer>
 <dialog id="treeDlg" aria-labelledby="treeTitle">
   <div class="dlgHead"><h2 id="treeTitle">Family tree</h2><span class="row"><button class="btn small" id="btnTreePrint" style="background:#fff;color:var(--leaf);border-color:#fff">Print</button><button class="btn small" id="btnTreeClose" style="background:transparent;border-color:#fff">Close</button></span></div>
-  <div class="dlgBody" id="treeBody"></div>
+  <div class="dlgBody" id="treeBody" tabindex="0"></div>
 </dialog>
 <div id="printArea"></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -1023,33 +1038,33 @@ function renderLots(){
     return h + '</article>';
   }).join('');
 }
-function fld(label, attr, val, cls, extra){ return '<div class="f ' + (cls || '') + '"><label>' + esc(label) + '</label><input type="text" ' + attr + ' value="' + esc(val) + '"' + (extra || '') + '></div>'; }
+function fld(fid, label, attr, val, cls, extra){ return '<div class="f ' + (cls || '') + '"><label for="' + fid + '">' + esc(label) + '</label><input type="text" id="' + fid + '" ' + attr + ' value="' + esc(val) + '"' + (extra || '') + '></div>'; }
 function lotBody(b, L){
-  var h = '<div class="fields">', id = L.id;
-  if(L.kind === 'var' || L.kind === 'cross') h += fld('Code', 'data-lf="code" spellcheck="false" maxlength="24"', L.code, '', ' autocapitalize="characters"');
+  var h = '<div class="fields">', id = L.id, pf = 'lf-' + id + '-';
+  if(L.kind === 'var' || L.kind === 'cross') h += fld(pf + 'code', 'Code', 'data-lf="code" spellcheck="false" maxlength="24"', L.code, '', ' autocapitalize="characters"');
   if(L.kind === 'var'){
-    h += fld('Variety name', 'data-lf="name" maxlength="80"', L.name, 'wide') + fld('Species', 'data-lf="species" maxlength="60" list="spList"', L.species);
-    h += fld('Where the seed came from', 'data-lf="source" maxlength="80"', L.source, 'wide');
+    h += fld(pf + 'name', 'Variety name', 'data-lf="name" maxlength="80"', L.name, 'wide') + fld(pf + 'species', 'Species', 'data-lf="species" maxlength="60" list="spList"', L.species);
+    h += fld(pf + 'source', 'Where the seed came from', 'data-lf="source" maxlength="80"', L.source, 'wide');
   } else {
-    h += fld('Line name (optional)', 'data-lf="name" maxlength="80" placeholder="Peach Fire"', L.name, 'wide');
-    h += '<div class="f"><label>' + (L.kind === 'cross' ? 'Date pollinated' : 'Date saved') + '</label><input type="date" data-lf="date" value="' + esc(L.date) + '"></div>';
+    h += fld(pf + 'name', 'Line name (optional)', 'data-lf="name" maxlength="80" placeholder="Peach Fire"', L.name, 'wide');
+    h += '<div class="f"><label for="' + pf + 'date">' + (L.kind === 'cross' ? 'Date pollinated' : 'Date saved') + '</label><input type="date" id="' + pf + 'date" data-lf="date" value="' + esc(L.date) + '"></div>';
   }
   if(L.kind === 'cross'){
-    h += '<div class="f wide"><label><span class="sex">♀</span> Mother</label><select data-lf="mother" data-refsel="' + esc(refVal(L.mother)) + '"></select></div>';
-    h += '<div class="f wide"><label><span class="sex">♂</span> Father</label><select data-lf="father" data-refsel="' + esc(refVal(L.father)) + '"></select></div>';
-    h += '<div class="f"><label>Status</label><select data-lf="status">' + CB.STATUSES.map(function(s){ return '<option value="' + s + '"' + (s === L.status ? ' selected' : '') + '>' + CB.STATUS_TXT[s] + '</option>'; }).join('') + '</select></div>';
-    h += fld('Flowers pollinated', 'data-lf="flowers" inputmode="numeric" maxlength="6"', L.flowers) + fld('Tag on the flower', 'data-lf="tag" maxlength="60"', L.tag);
+    h += '<div class="f wide"><label for="' + pf + 'mother"><span class="sex" aria-hidden="true">♀</span> Mother</label><select id="' + pf + 'mother" data-lf="mother" data-refsel="' + esc(refVal(L.mother)) + '"></select></div>';
+    h += '<div class="f wide"><label for="' + pf + 'father"><span class="sex" aria-hidden="true">♂</span> Father</label><select id="' + pf + 'father" data-lf="father" data-refsel="' + esc(refVal(L.father)) + '"></select></div>';
+    h += '<div class="f"><label for="' + pf + 'status">Status</label><select id="' + pf + 'status" data-lf="status">' + CB.STATUSES.map(function(s){ return '<option value="' + s + '"' + (s === L.status ? ' selected' : '') + '>' + CB.STATUS_TXT[s] + '</option>'; }).join('') + '</select></div>';
+    h += fld(pf + 'flowers', 'Flowers pollinated', 'data-lf="flowers" inputmode="numeric" maxlength="6"', L.flowers) + fld(pf + 'tag', 'Tag on the flower', 'data-lf="tag" maxlength="60"', L.tag);
   }
   if(CB.SEEDKINDS[L.kind]){
     var isOpen = L.kind === 'open' || (L.kind === 'bulk' && L.open);
-    h += '<div class="f wide"><label>How the flowers were kept</label><select data-lf="kind"><option value="self"' + (!isOpen ? ' selected' : '') + '>Bagged / isolated' + (L.kind === 'bulk' ? '' : ' (selfed)') + '</option><option value="open"' + (isOpen ? ' selected' : '') + '>Open-pollinated</option></select></div>';
-    h += '<div class="f"><label>Status</label><select data-lf="status">' + CB.STATUSES.map(function(st){ return '<option value="' + st + '"' + (st === L.status ? ' selected' : '') + '>' + CB.SEED_STATUS_TXT[st] + '</option>'; }).join('') + '</select></div>';
+    h += '<div class="f wide"><label for="' + pf + 'kind">How the flowers were kept</label><select id="' + pf + 'kind" data-lf="kind"><option value="self"' + (!isOpen ? ' selected' : '') + '>Bagged / isolated' + (L.kind === 'bulk' ? '' : ' (selfed)') + '</option><option value="open"' + (isOpen ? ' selected' : '') + '>Open-pollinated</option></select></div>';
+    h += '<div class="f"><label for="' + pf + 'status">Status</label><select id="' + pf + 'status" data-lf="status">' + CB.STATUSES.map(function(st){ return '<option value="' + st + '"' + (st === L.status ? ' selected' : '') + '>' + CB.SEED_STATUS_TXT[st] + '</option>'; }).join('') + '</select></div>';
   }
-  if(L.kind !== 'var') h += fld('Seeds saved', 'data-lf="seeds" inputmode="numeric" maxlength="8"', L.seeds);
-  h += '<div class="f full"><label>Notes</label><input type="text" data-lf="notes" maxlength="500" value="' + esc(L.notes) + '"></div></div>';
-  h += '<p class="err" data-lerr="' + id + '"></p>';
+  if(L.kind !== 'var') h += fld(pf + 'seeds', 'Seeds saved', 'data-lf="seeds" inputmode="numeric" maxlength="8"', L.seeds);
+  h += '<div class="f full"><label for="' + pf + 'notes">Notes</label><input type="text" id="' + pf + 'notes" data-lf="notes" maxlength="500" value="' + esc(L.notes) + '"></div></div>';
+  h += '<p class="err" data-lerr="' + id + '" aria-live="polite"></p>';
   var ps = CB.plantsOf(b, id), yr = new Date().getFullYear();
-  h += '<div class="growRow"><div class="f"><label>Plants grown</label><input type="text" inputmode="numeric" data-grown="' + id + '" value="' + (ps.length ? '' : '6') + '" maxlength="3" placeholder="' + (ps.length ? 'more' : '6') + '"></div><div class="f"><label>Season</label><input type="text" inputmode="numeric" data-gyear="' + id + '" value="' + yr + '" maxlength="4"></div><button class="btn small" data-grow="' + id + '">' + (ps.length ? 'Add plants' : 'Number the plants') + '</button>';
+  h += '<div class="growRow"><div class="f"><label for="lg-' + id + '-n">Plants grown</label><input type="text" id="lg-' + id + '-n" inputmode="numeric" data-grown="' + id + '" value="' + (ps.length ? '' : '6') + '" maxlength="3" placeholder="' + (ps.length ? 'more' : '6') + '"></div><div class="f"><label for="lg-' + id + '-y">Season</label><input type="text" id="lg-' + id + '-y" inputmode="numeric" data-gyear="' + id + '" value="' + yr + '" maxlength="4"></div><button class="btn small" data-grow="' + id + '">' + (ps.length ? 'Add plants' : 'Number the plants') + '</button>';
   h += '<span class="help" style="flex:1 1 220px">Each plant gets a code: ' + esc(C[id]) + '-1, ' + esc(C[id]) + '-2… Write it on the plant\'s stake.</span></div>';
   if(ps.length) h += plantTable(b, L, ps);
   h += '<div class="row" style="margin-top:12px;justify-content:space-between">' + (L.kind === 'var' ? '<span></span>' : '<button class="btn ghost small" data-tree="lot:' + id + '">Family tree</button>') + '<button class="lnk" data-dellot="' + id + '" style="color:var(--red)">Delete ' + esc(C[id]) + '</button></div>';
@@ -1062,9 +1077,9 @@ function plantTable(b, L, ps){
   else if(s !== 'n') sorted.sort(function(a, c){ var x = CB.num(a.traits[s]), y = CB.num(c.traits[s]); return (y == null ? -1 : y) - (x == null ? -1 : x) || a.n - c.n; });
   var kc = ps.filter(function(p){ return p.keep; }).length;
   var h = '<div class="row" style="margin-top:12px"><span class="help">Seed of all ' + kc + ' kept (★) plants in one packet:</span><button class="btn ghost small" data-bulk="' + L.id + '" data-bopen="0"' + (kc < 2 ? ' disabled title="Keep at least two plants"' : '') + '>Bulk, bagged/isolated</button><button class="btn ghost small" data-bulk="' + L.id + '" data-bopen="1"' + (kc < 2 ? ' disabled title="Keep at least two plants"' : '') + '>Bulk, open-pollinated</button></div>';
-  h += '<div class="row" style="margin-top:12px;justify-content:space-between"><b>' + ps.length + ' plants · ★ = keep</b><label class="row" style="gap:6px;font-weight:700">Sort <select data-sort="' + L.id + '" style="width:auto;min-height:38px">' +
+  h += '<div class="row" style="margin-top:12px;justify-content:space-between"><b>' + ps.length + ' plants · ★ = keep</b><label class="row" style="gap:6px;font-weight:700">Sort <select data-sort="' + L.id + '" style="width:auto;min-height:44px">' +
     [['n', 'plant number'], ['avg', 'best average']].concat(tr.filter(function(t){ return t.kind === 'score'; }).map(function(t){ return [t.id, 'best ' + t.name.toLowerCase()]; })).map(function(o){ return '<option value="' + esc(o[0]) + '"' + (o[0] === s ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label></div>';
-  h += '<div class="tw"><table class="pt"><thead><tr><th class="pc" scope="col">Plant</th><th scope="col">Keep</th>' + tr.map(function(t){ return '<th scope="col">' + esc(t.name) + '</th>'; }).join('') + '<th scope="col">Avg</th><th scope="col">Notes</th><th scope="col">Save seed · use</th><th scope="col"></th></tr></thead><tbody>';
+  h += '<div class="tw"><table class="pt"><thead><tr><th class="pc" scope="col">Plant</th><th scope="col">Keep</th>' + tr.map(function(t){ return '<th scope="col">' + esc(t.name) + '</th>'; }).join('') + '<th scope="col">Avg</th><th scope="col">Notes</th><th scope="col">Save seed · use</th><th scope="col"><span class="sr-only">Delete</span></th></tr></thead><tbody>';
   sorted.forEach(function(p){
     var a = CB.scoreAvg(b, p);
     h += '<tr data-plant="' + p.id + '"' + (p.keep ? ' class="kept"' : '') + '><td class="pc">' + esc(C[p.id]) + (p.year ? '<br><span style="font:400 12px Public Sans,sans-serif">' + p.year + '</span>' : '') + '</td>';
@@ -1186,7 +1201,7 @@ function treeHtml(ref){
   return '<ul class="tl">' + lines.map(function(l, i){
     var L = l.ref.t === 'lot' ? b.lots[l.ref.id] : null, cls = l.ref.t === 'plant' ? 'plant' : (L && L.kind === 'var' ? 'var' : '');
     var ind = ''; for(var d = 1; d < l.depth; d++) ind += '   '; if(l.depth) ind += '└─ ';
-    return '<li class="tn ' + cls + '"><span class="ind">' + ind + '</span><span class="box">' + (l.role ? '<span class="r">' + l.role + '</span>' : '') + '<span class="c">' + esc(l.code) + '</span>' + esc(l.title || '') + (l.detail ? '<span class="d">' + esc(l.detail) + '</span>' : '') + '</span></li>';
+    return '<li class="tn ' + cls + '"><span class="ind" aria-hidden="true">' + ind + '</span><span class="box">' + (l.role ? '<span class="r">' + l.role + '</span>' : '') + '<span class="c">' + esc(l.code) + '</span>' + esc(l.title || '') + (l.detail ? '<span class="d">' + esc(l.detail) + '</span>' : '') + '</span></li>';
   }).join('') + '</ul>';
 }
 function openTree(ref){
